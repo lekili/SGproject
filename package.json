@@ -1,0 +1,18 @@
+{
+  "name": "sgproject",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SGproject — The Symplectic Geometry Project (Stacks-Project-style living textbook with Lean 4 dynamic proofs & interactive visualizations)",
+  "scripts": {
+    "sync:lean": "python3 pipeline/sync_lean.py --fetch",
+    "build:content": "python3 pipeline/build_content.py --check",
+    "tags:assign": "python3 pipeline/build_content.py --assign-tags",
+    "build:snapshots": "python3 pipeline/generate_snapshots.py",
+    "build:pdf": "python3 pipeline/generate_snapshots.py && python3 pipeline/build_pdfs.py",
+    "dev": "npm --prefix site run dev",
+    "build:site": "python3 pipeline/build_content.py --check && npm --prefix site run build",
+    "build:all": "python3 pipeline/build_content.py --check && python3 pipeline/generate_snapshots.py && python3 pipeline/build_pdfs.py && npm --prefix site run build",
+    "preview": "npm --prefix site run preview",
+    "check": "python3 pipeline/build_content.py --check && npm --prefix site run check"
+  }
+}

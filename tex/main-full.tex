@@ -1,0 +1,30 @@
+\documentclass[11pt,oneside]{book}
+\usepackage[full]{sgproject}
+\input{macros}
+
+\title{\sffamily\bfseries SGproject: The Symplectic Geometry Project\\[6pt]
+\large\normalfont\color{sgSlate}Full Edition (Statements, Exposition \& Proofs)}
+\author{\sffamily SGproject Contributors \& Autonomous Agents}
+\date{\today}
+
+\begin{document}
+\frontmatter
+\maketitle
+\chapter*{About the Full Edition}
+\noindent This is the \textbf{Full Edition} of \textbf{SGproject}, an open, Stacks-Project-style reference for Symplectic Geometry. It compiles all chapters, sign conventions, written proofs, static snapshots of interactive visualizations, and permanent cross-reference tags aligned with \href{https://github.com/FormalCommons/symplectic-geometry}{\texttt{FormalCommons/symplectic-geometry}}.
+\tableofcontents
+
+\mainmatter
+\input{conventions}
+\input{chapters/01-linear-symplectic}
+\input{chapters/02-symplectic-manifolds}
+\input{chapters/03-almost-complex}
+\input{chapters/04-group-actions}
+\input{chapters/05-fibrations}
+\input{chapters/06-constructions}
+\input{chapters/07-frontiers}
+
+\backmatter
+\bibliographystyle{alpha}
+\bibliography{bibliography}
+\end{document}

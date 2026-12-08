@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import VizRegistry from '../components/viz/VizRegistry';
+import { sgContent, withBase } from '../lib/content';
+---
+
+<BaseLayout title="Interactive Visualizations" activeNav="visualizations">
+  <div class="sg-container" style="max-width:1060px;">
+    <div style="margin-bottom:1.6rem;">
+      <h1 style="font-family:var(--font-serif);font-size:2.1rem;margin:0 0 0.4rem;">
+        Interactive Symplectic Visualizations
+      </h1>
+      <p style="color:var(--ink-muted);margin:0;max-width:760px;">
+        Real-time WebGL (Three.js), symplectic integrators, and toric geometry laboratories embedded
+        directly into the chapters via <code>\viz&#123;...&#125;</code>, with automatic vector
+        diagrams generated for the Skeletal and Full PDF editions.
+      </p>
+    </div>
+
+    {sgContent.visualizations.map((v) => (
+      <section style="margin-bottom:2.2rem;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.4rem;">
+          <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--accent);">
+            {v.chapterTitle} · {v.sectionTitle}
+          </span>
+          <a href={withBase(v.anchor)} style="font-size:0.84rem;">
+            Read in Chapter →
+          </a>
+        </div>
+        <VizRegistry client:visible vizId={v.vizId} captionHtml={v.caption} />
+      </section>
+    ))}
+  </div>
+</BaseLayout>

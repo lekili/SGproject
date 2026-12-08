@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { sgContent, withBase } from '../lib/content';
+
+const searchItems = Object.values(sgContent.tags).map((t) => ({
+  tag: t.tag,
+  label: t.label,
+  kindLabel: t.kindLabel,
+  number: t.number,
+  title: t.title,
+  chapterTitle: t.chapterTitle,
+  leanStatus: t.leanStatus,
+  excerpt: t.excerpt,
+  url: withBase(t.tagUrl),
+}));
+const pagefindBundle = withBase('/pagefind/pagefind-ui.js');
+const pagefindCss = withBase('/pagefind/pagefind-ui.css');
+---
+
+<BaseLayout title="Search" activeNav="search">
+  <div class="sg-container" style="max-width:920px;">
+    <h1 style="font-family:var(--font-serif);font-size:2.1rem;margin:0 0 0.4rem;">
+      Search Tags, Theorems &amp; Definitions
+    </h1>
+    <p style="color:var(--ink-muted);margin:0 0 1.4rem;">
+      Search across all {searchItems.length} permanent tags, statements, and full chapter text
+      (indexed statically with <strong>Pagefind</strong> in production builds, with instant
+      in-browser tag search always available).
+    </p>
+
+    <!-- Pagefind UI mount (enhances automatically in production builds) -->
+    <div id="pagefind-search" style="margin-bottom:1.5rem;"></div>
+
+    <!-- Instant Client Tag & Statement Filter -->
+    <div
+      style="padding:1.1rem 1.25rem;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-md);"
+    >
+      <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.6rem;">
+        Instant Tag &amp; Theorem Index
+      </div>
+      <input
+        id="sg-instant-search"
+        type="search"
+        placeholder="Type a tag (000K), keyword (Moser, Darboux, Floer, Dehn, Blowup), or label…"
+        style="width:100%;padding:0.6rem 0.85rem;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--bg);color:var(--ink);font-size:0.95rem;margin-bottom:1rem;"
+      />
+      <div id="sg-instant-results" style="display:grid;gap:0.6rem;"></div>
+    </div>
+  </div>
+
+  <script is:inline define:vars={{ searchItems, pagefindBundle, pagefindCss }}>
+    // Load Pagefind UI if available (production build)
+    (function loadPagefind() {
+      fetch(pagefindBundle, { method: 'HEAD' })
+        .then((res) => {
+          if (!res.ok) return;
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = pagefindCss;
+          document.head.appendChild(link);
+          const s = document.createElement('script');
+          s.src = pagefindBundle;
+          s.onload = () => {
+            if (window.PagefindUI) {
+              new window.PagefindUI({
+                element: '#pagefind-search',
+                showSubResults: true,
+                excerptLength: 22,
+              });
+            }
+          };
+          document.body.appendChild(s);
+        })
+        .catch(() => {});
+    })();
+
+    // Instant tag/statement filter
+    const input = document.getElementById('sg-instant-search');
+    const out = document.getElementById('sg-instant-results');
+
+    function render(q) {
+      const term = (q || '').trim().toLowerCase();
+      const matches = searchItems
+        .filter((item) => {
+          if (!term) return item.kindLabel === 'Theorem' || item.kindLabel === 'Definition';
+          return (
+            item.tag.toLowerCase().includes(term) ||
+            item.title.toLowerCase().includes(term) ||
+            item.label.toLowerCase().includes(term) ||
+            item.excerpt.toLowerCase().includes(term) ||
+            item.chapterTitle.toLowerCase().includes(term)
+          );
+        })
+        .slice(0, 28);
+
+      if (!out) return;
+      if (matches.length === 0) {
+        out.innerHTML = '<div style="color:var(--ink-muted);font-size:0.88rem;">No matching tags found.</div>';
+        return;
+      }
+      out.innerHTML = matches
+        .map(
+          (m) =>
+            '<a href="' +
+            m.url +
+            '" style="display:block;padding:0.7rem 0.9rem;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--ink);text-decoration:none;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">' +
+            '<strong>' +
+            m.kindLabel +
+            ' ' +
+            m.number +
+            (m.title ? ' — ' + m.title : '') +
+            '</strong>' +
+            '<span class="sg-tag-pill">Tag ' +
+            m.tag +
+            '</span>' +
+            '</div>' +
+            '<div style="font-size:0.8rem;color:var(--ink-muted);margin-top:0.2rem;">' +
+            m.chapterTitle +
+            ' · ' +
+            m.excerpt.slice(0, 150) +
+            '</div>' +
+            '</a>'
+        )
+        .join('');
+    }
+
+    input?.addEventListener('input', (e) => render(e.target.value));
+    render('');
+  </script>
+</BaseLayout>

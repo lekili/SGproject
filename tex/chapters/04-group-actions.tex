@@ -1,0 +1,61 @@
+\chapter{Symplectic Group Actions, Moment Maps and Reduction}\label{chap:group-actions}
+
+Symmetry in symplectic geometry goes far beyond preserving a tensor: via Noether's principle, continuous symplectic symmetries often arise from \emph{moment maps}, which simultaneously encode conserved quantities, generate quotient symplectic manifolds (Marsden--Weinstein reduction), and carve out remarkable convex polytopes whose combinatorics completely classify toric symplectic manifolds~\cite{McDuffSalamon2017,CannasdaSilva2001,Delzant1988}.
+
+\section{Hamiltonian Actions and Symplectic Reduction}\label{sec:hamiltonian-reduction}
+
+\begin{definition}[Moment Map and Hamiltonian Action]\label{def:moment-map}
+\uses{def:symplectic-manifold, conv:hamiltonian-signs}
+Let a Lie group $G$ with Lie algebra $\mathfrak{g}$ act smoothly on $(M, \omega)$ by symplectomorphisms, with fundamental vector fields $X_\xi$ ($\xi \in \mathfrak{g}$). A smooth map $\mu : M \to \mathfrak{g}^*$ is a \emph{moment map} (in the group-action sign of Convention~\ref{conv:hamiltonian-signs}) if $\iota_{X_\xi}\omega = -\dd\inner{\mu}{\xi}$ for all $\xi \in \mathfrak{g}$. The action is \emph{Hamiltonian} if it admits a $G$-equivariant moment map $\mu(g \cdot x) = \Ad^*_g(\mu(x))$.
+\end{definition}
+
+\begin{theorem}[Obstruction to an Equivariant Moment Map]\label{thm:equivariant-obstruction}
+\lean{Geometry/Symplectic/Hamiltonian/MomentMap/Obstruction.lean::equivariantMomentMap_obstruction}
+\uses{def:moment-map}
+For a symplectic action of a connected Lie group $G$ on a connected symplectic manifold $(M, \omega)$ admitting a moment map $\mu : M \to \mathfrak{g}^*$, the failure of $\mu$ to be equivariant defines a Chevalley--Eilenberg $2$-cocycle $\tau(\xi, \eta) = \pbrack{\inner{\mu}{\xi}}{\inner{\mu}{\eta}} - \inner{\mu}{[\xi, \eta]}$. The action admits a $G$-equivariant moment map if and only if the cohomology class $[\tau] \in H^2(\mathfrak{g}; \R)$ vanishes.
+\end{theorem}
+
+\begin{theorem}[Marsden--Weinstein Symplectic Reduction]\label{thm:marsden-weinstein}
+\lean{Geometry/Symplectic/Hamiltonian/Reduction/ZeroLevel/Tangent.lean::symplecticReduction_zeroLevel}
+\uses{def:moment-map, prop:linear-reduction}
+Let a compact Lie group $G$ act in a Hamiltonian fashion on $(M, \omega)$ with equivariant moment map $\mu : M \to \mathfrak{g}^*$. Assume $0 \in \mathfrak{g}^*$ is a regular value of $\mu$ and that $G$ acts freely on the level set $\mu^{-1}(0)$. Then the quotient $M \sslash G = \mu^{-1}(0)/G$ is a smooth manifold carrying a unique symplectic form $\omega_{\mathrm{red}}$ such that $\pi^*\omega_{\mathrm{red}} = \iota^*\omega$, where $\iota : \mu^{-1}(0) \hookrightarrow M$ is the inclusion and $\pi : \mu^{-1}(0) \to M \sslash G$ is the quotient projection.
+\end{theorem}
+
+\section{Convexity, Toric Geometry and Localization}\label{sec:convexity-localization}
+
+\begin{theorem}[Atiyah--Guillemin--Sternberg Convexity Theorem]\label{thm:ags-convexity}
+\lean{Geometry/Symplectic/Hamiltonian/MomentMap/Convexity.lean::atiyah_guillemin_sternberg}
+\uses{def:moment-map, thm:marsden-weinstein}
+Let a torus $T = (S^1)^k$ act in a Hamiltonian fashion on a compact connected symplectic manifold $(M, \omega)$ with moment map $\mu : M \to \mathfrak{t}^*$. Then:
+\begin{enumerate}
+  \item every fiber $\mu^{-1}(c)$ is connected;
+  \item the image $\Delta = \mu(M) \subset \mathfrak{t}^*$ is a convex polytope, equal to the convex hull of the images $\mu(M^T)$ of the fixed points of the torus action.
+\end{enumerate}
+\end{theorem}
+
+\viz[caption={Interactive Delzant moment polytope: click any smooth corner to perform a symplectic blowup of size $\lambda$, slicing the vertex while watching the torus fibers, fixed points, and symplectic volume update live.}]{moment-polytope}
+
+\begin{theorem}[Duistermaat--Heckman Localization Formula]\label{thm:duistermaat-heckman}
+\lean{Geometry/Symplectic/Hamiltonian/Localization/DuistermaatHeckman.lean::integral_cexp_neg_mul_eq_finsum_fixedPoints}
+\uses{def:moment-map, thm:ags-convexity}
+Let $S^1$ act in a Hamiltonian fashion on a compact $2n$-dimensional symplectic manifold $(M, \omega)$ with moment map $H : M \to \R$ having only isolated fixed points $p \in M^{S^1}$ with nonzero integer isotropy weights $m_1(p), \dots, m_n(p)$. Then for every $t \neq 0$, the oscillatory Liouville integral localizes exactly to the fixed-point set:
+\[
+  \int_M e^{-itH}\,\frac{\omega^n}{n!} = \sum_{p \in M^{S^1}} \frac{e^{-itH(p)}}{\prod_{j=1}^n \bigl(i t\, m_j(p)\bigr)}.
+\]
+\end{theorem}
+
+\begin{theorem}[Kempf--Ness Correspondence]\label{thm:kempf-ness}
+\lean{Geometry/Symplectic/Hamiltonian/MomentMap/KempfNess/Stability.lean::kempfNess}
+\uses{thm:marsden-weinstein, thm:kahler-criterion}
+For a compact Lie group $K$ acting holomorphically and Hamiltonially on a projective K\"ahler manifold $(M, \omega)$ with equivariant moment map $\mu : M \to \mathfrak{k}^*$, a $K^{\C}$-orbit in $M$ meets the zero level $\mu^{-1}(0)$ if and only if it is polystable (closed in the semistable locus), establishing a homeomorphism between the symplectic quotient $M \sslash K$ and the GIT quotient $M \sslash_{\mathrm{GIT}} K^{\C}$.
+\end{theorem}
+
+\begin{theorem}[Delzant Classification of Symplectic Toric Manifolds]\label{thm:delzant}
+\uses{thm:ags-convexity, thm:marsden-weinstein}
+The moment-map image $\Delta = \mu(M) \subset \mathfrak{t}^*$ induces a bijection between equivariant symplectomorphism classes of compact connected $2n$-dimensional symplectic toric manifolds $(M^{2n}, \omega, \T^n, \mu)$ and \emph{Delzant polytopes} in $\R^n$ (simple, rational, smooth convex polytopes) up to translation.
+\end{theorem}
+
+\begin{remark}[Informal Frontier Example]\label{rem:delzant-status}
+\uses{thm:delzant}
+Theorem~\ref{thm:delzant} is intentionally included here without a Lean link yet, illustrating that \textbf{SGproject} tracks the complete mathematical landscape independently of formalization order. Once formalized in \texttt{FormalCommons/symplectic-geometry}, adding a single \texttt{\textbackslash lean\{...\}} line attaches verified proofs automatically.
+\end{remark}

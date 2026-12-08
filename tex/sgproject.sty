@@ -1,0 +1,171 @@
+% SGproject LaTeX package supporting dual Skeletal and Full PDF editions
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sgproject}[2026/12/08 SGproject Symplectic Geometry Project]
+
+\newif\ifsgskeletal
+\sgskeletalfalse
+\DeclareOption{skeletal}{\sgskeletaltrue}
+\DeclareOption{full}{\sgskeletalfalse}
+\ProcessOptions\relax
+
+\RequirePackage{amsmath,amssymb,amsthm}
+\RequirePackage{geometry}
+\geometry{margin=1.08in, headheight=14pt}
+\RequirePackage{microtype}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{enumitem}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{hyperref}
+
+% Palette matching the SGproject web theme
+\definecolor{sgInk}{HTML}{121622}
+\definecolor{sgAccent}{HTML}{2B4C7E}
+\definecolor{sgTeal}{HTML}{0F766E}
+\definecolor{sgAmber}{HTML}{B45309}
+\definecolor{sgSlate}{HTML}{475569}
+\definecolor{sgRule}{HTML}{CBD5E1}
+\definecolor{sgTint}{HTML}{F8FAFC}
+\definecolor{sgIntuitionBg}{HTML}{F0FDFA}
+\definecolor{sgIntuitionBorder}{HTML}{0F766E}
+\definecolor{sgConvBg}{HTML}{FFFBEB}
+\definecolor{sgConvBorder}{HTML}{B45309}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=sgAccent,
+  citecolor=sgTeal,
+  urlcolor=sgAccent,
+  pdftitle={SGproject: The Symplectic Geometry Project},
+  pdfauthor={SGproject Contributors}
+}
+
+% Header / Footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small\sffamily\color{sgSlate}\thepage}
+\fancyhead[LO]{\small\sffamily\color{sgSlate}\nouppercase{\rightmark}}
+\fancyhead[RE]{\small\sffamily\color{sgSlate}\nouppercase{\leftmark}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sgRule}\leaders\hrule height \headrulewidth\hfill}}
+
+% Chapter title styling
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily\bfseries\color{sgInk}}
+  {\large\color{sgAccent}\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {8pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-10pt}{24pt}
+
+% Load generated tag lookup table if present
+\newcommand{\sgWebBase}{https://lekili.github.io/SGproject}
+\newcommand{\sgLeanBase}{https://github.com/FormalCommons/symplectic-geometry/blob/main/SymplecticGeometry}
+\newcommand{\sgDefineTag}[2]{\expandafter\def\csname sg@tag@#1\endcsname{#2}}
+\newcommand{\sgLookupTag}[1]{%
+  \ifcsname sg@tag@#1\endcsname%
+    \csname sg@tag@#1\endcsname%
+  \else%
+    \relax%
+  \fi%
+}
+\InputIfFileExists{generated-tags.tex}{}{}
+
+% Keep \label safe in every context (math, boxes, chapters, floats) and display
+% a compact clickable [Tag XXXX] badge inline when in horizontal text mode.
+\newcommand{\sgCurrentLabel}{}
+\let\sgOrigLabel\label
+\renewcommand{\label}[1]{%
+  \sgOrigLabel{#1}%
+  \gdef\sgCurrentLabel{#1}%
+  \ifmmode\else\ifinner\else%
+    \ifcsname sg@tag@#1\endcsname%
+      \ifhmode%
+        {\normalfont\scriptsize\ttfamily\color{sgSlate}\,\href{\sgWebBase/tag/\csname sg@tag@#1\endcsname}{[Tag~\csname sg@tag@#1\endcsname]}}%
+      \fi%
+    \fi%
+  \fi\fi%
+}
+
+\newcommand{\lean}[1]{%
+  \par\noindent{\footnotesize\sffamily\color{sgTeal}\textbf{Lean 4:}~\texttt{\detokenize{#1}}}\par\smallskip%
+}
+\newcommand{\uses}[1]{}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Geometric Intuition & Conventions boxes
+\newtcolorbox{intuition}[1][Geometric Intuition]{
+  breakable,
+  enhanced,
+  colback=sgIntuitionBg,
+  colframe=sgIntuitionBorder,
+  boxrule=0pt,
+  leftrule=2.5pt,
+  arc=2pt,
+  left=10pt,
+  right=10pt,
+  top=7pt,
+  bottom=7pt,
+  fonttitle=\sffamily\bfseries\small\color{sgTeal},
+  title={#1}
+}
+
+\newtcolorbox{convention}[1][Convention]{
+  breakable,
+  enhanced,
+  colback=sgConvBg,
+  colframe=sgConvBorder,
+  boxrule=0pt,
+  leftrule=2.5pt,
+  arc=2pt,
+  left=10pt,
+  right=10pt,
+  top=7pt,
+  bottom=7pt,
+  fonttitle=\sffamily\bfseries\small\color{sgAmber},
+  title={#1}
+}
+
+% Visualization figure macro: \viz[caption={...}]{viz-id}
+\RequirePackage{keyval}
+\define@key{sgviz}{caption}{\def\sg@vizcaption{#1}}
+\newcommand{\viz}[2][]{%
+  \def\sg@vizcaption{}%
+  \setkeys{sgviz}{#1}%
+  \begin{figure}[htbp]
+    \centering
+    \IfFileExists{../viz/snapshots/#2.pdf}{%
+      \includegraphics[width=0.86\linewidth]{../viz/snapshots/#2.pdf}%
+    }{%
+      \IfFileExists{../viz/snapshots/#2.png}{%
+        \includegraphics[width=0.86\linewidth]{../viz/snapshots/#2.png}%
+      }{%
+        \fbox{\parbox{0.82\linewidth}{\centering\vspace{12pt}\sffamily\color{sgSlate}Interactive visualization: \texttt{#2}\\[4pt]\footnotesize(Run \texttt{pipeline/generate\_snapshots.py} to generate PDF figure)\vspace{12pt}}}%
+      }%
+    }%
+    \caption{\sg@vizcaption\ \footnotesize\sffamily\color{sgAccent}(\href{\sgWebBase/visualizations\##2}{Interactive web version})}
+  \end{figure}%
+}
+
+% Skeletal edition proof handling: hide proof bodies cleanly while pointing to interactive Lean proofs
+\ifsgskeletal
+  \RequirePackage{comment}
+  \excludecomment{proof}
+\fi
+
+\endinput

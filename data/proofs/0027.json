@@ -1,0 +1,14 @@
+{
+  "tag": "0027",
+  "label": "thm:gromov-h-principle",
+  "lean_key": "Geometry/Symplectic/HPrinciple/OpenManifold.lean::IsNondegenerate.exists_homotopy_isSymplectic",
+  "lean_sha": "33a29bdb12fcfdaf410c1ed3d78cb3b6ba1e4d66",
+  "provider": "pre-cached",
+  "model": "Lean-4-Verified-Exposition",
+  "generated_at": "2026-12-08T21:55:00Z",
+  "levels": {
+    "sketch": "Because no connected component of $M$ is compact, $M$ admits a Morse exhaustion with no top-dimensional handles—its skeleton has codimension $\\ge 1$. Deform $\\tau$ inductively over handles/cubes: on a lower-dimensional handle core, an exact closed form can be matched using Gromov's compression/isotopy trick (pushing the handle into a small region where the form is nearly constant), extending through nondegenerate $2$-forms until $\\omega$ is closed and represents $[\\alpha]$.",
+    "standard": "Triangulate or decompose the open manifold $M$ into a countable locally finite handlebody (or cube decomposition) whose cores all have codimension at least $1$—possible precisely because every connected component of $M$ is noncompact.\n\nProceed inductively over the stages of the exhaustion. Having already deformed the nondegenerate form $\\tau$ through nondegenerate forms so that it is closed and cohomologous to $\\alpha$ on a neighbourhood of the $(k-1)$-skeleton, consider a $k$-handle $D^k \\times D^{2n-k}$ ($k < 2n$). Subtracting the target closed form $\\alpha$, it suffices to deform a nondegenerate form that is exact near the attaching sphere $\\partial D^k \\times D^{2n-k}$ into one that is exact on a neighbourhood of the entire handle core.\n\nUsing a smooth family of formal primitives and a cube-compression isotopy, one folds the handle core inside an arbitrarily thin collar where the formal primitive closely approximates an actual primitive, keeping the $2$-form nondegenerate throughout the homotopy. Because the deformations are locally finite in the exhaustion, they assemble into a smooth path $\\sigma_t$ ($t \\in [0,1]$) of nondegenerate $2$-forms with $\\sigma_0 = \\tau$, $\\mathrm{d}\\sigma_1 = 0$, and $\\sigma_1 - \\alpha$ exact.",
+    "lean_aligned": "1. **Parametric/relative engine (`exists_isSmoothFamily_homotopy_closed_unitInterval`):** Invokes the general relative $h$-principle on the open manifold `M` with empty relative closed set `P₀ = ∅`, constant initial form `τ`, and constant target closed form `α`.\n2. **Handle-core induction (`HandleCore.lean`, `CubeCompression.lean`):** Inside the engine, decomposes `M` into handle stages and applies `exists_cubeCompression` and `exists_homotopy_exact_of_forall_exact_near_attaching` to push nondegenerate forms to closed ones.\n3. **Extracting the path:** Specializes the $2$-parameter family `H` to `σ u := H (0, u)`, certifying `IsSmoothFamily`, pointwise nondegeneracy, `IsSymplectic (σ 1)`, and `σ 1 - α ∈ exactForms I M 2`."
+  }
+}

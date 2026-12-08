@@ -1,0 +1,14 @@
+{
+  "tag": "000B",
+  "label": "thm:linear-darboux",
+  "lean_key": "LinearAlgebra/Symplectic/Darboux.lean::exists_basis_and_equivalent",
+  "lean_sha": "33a29bdb12fcfdaf410c1ed3d78cb3b6ba1e4d66",
+  "provider": "pre-cached",
+  "model": "Lean-4-Verified-Exposition",
+  "generated_at": "2026-12-08T21:55:00Z",
+  "levels": {
+    "sketch": "Proceed by induction on $\\dim V$. If $V \\neq 0$, choose any nonzero vector $u_1 \\in V$; nondegeneracy supplies $v_1 \\in V$ with $\\omega(u_1, v_1) = 1$. The plane $P = \\operatorname{span}(u_1, v_1)$ is symplectic, so $V = P \\oplus P^\\omega$ splits orthogonally with respect to $\\omega$, and induction on $P^\\omega$ produces a Darboux basis.",
+    "standard": "We argue by strong induction on $\\dim V$. When $V = 0$, take $n = 0$ and the empty basis.\n\nAssume $V \\neq 0$ and fix a nonzero $u_1 \\in V$. Because $\\omega$ is nondegenerate, the linear functional $w \\mapsto \\omega(u_1, w)$ is nonzero, so there exists $v_1 \\in V$ with $\\omega(u_1, v_1) = 1$. Since $\\omega$ is alternating, $\\omega(u_1, u_1) = \\omega(v_1, v_1) = 0$, showing $u_1, v_1$ are linearly independent and span a $2$-dimensional symplectic subspace $P = \\operatorname{span}(u_1, v_1)$.\n\nAny $x \\in V$ decomposes uniquely as $x = \\bigl(\\omega(x, v_1) u_1 - \\omega(x, u_1) v_1\\bigr) + x'$, where $x' \\in P^\\omega$. Thus $V = P \\oplus P^\\omega$, and the restriction $\\omega|_{P^\\omega}$ remains alternating and nondegenerate. By the induction hypothesis, $P^\\omega$ has even dimension $2(n-1)$ and a Darboux basis $(u_2,\\dots,u_n, v_2,\\dots,v_n)$. Appending $(u_1, v_1)$ yields a Darboux basis of $V$, exhibiting an explicit equivalence with $(\\mathbb{R}^{2n}, \\omega_0)$.",
+    "lean_aligned": "1. **Matrix normal form (`exists_basis_toMatrix_eq_J`):** The Lean proof first invokes `hB.exists_basis_toMatrix_eq_J hnd` to construct $n \\in \\mathbb{N}$ and a basis `b : Basis (Fin n ⊕ Fin n) k V` whose Gram matrix with respect to the alternating nondegenerate form `B` is Mathlib's block symplectic matrix `Matrix.J`.\n2. **Even dimension (`finrank_eq_two_mul_card_of_basis_sum`):** Counting the index set `Fin n ⊕ Fin n` gives $\\dim V = 2n$.\n3. **Darboux pairings (`apply_basis_of_toMatrix_eq_J`):** Reading off the entries of `Matrix.J` (which has $+1$ in the `(inr i, inl i)` block and $-1$ in `(inl i, inr i)`) confirms $B(b(\\mathrm{inr}\\, i), b(\\mathrm{inr}\\, j)) = 0$, $B(b(\\mathrm{inl}\\, i), b(\\mathrm{inl}\\, j)) = 0$, and $B(b(\\mathrm{inr}\\, i), b(\\mathrm{inl}\\, j)) = \\delta_{ij}$.\n4. **Classification up to equivalence (`equivalent_neg_stdSymplecticBilinForm` and `equivalent_iff_finrank_eq`):** Transitivity shows `B` is equivalent to `-stdSymplecticBilinForm k n` ($= \\omega_0$) and to every other alternating nondegenerate form of the same dimension."
+  }
+}

@@ -1,0 +1,44 @@
+\chapter{Symplectic Fibrations and Symplectic Mapping Classes}\label{chap:fibrations}
+
+When a symplectic manifold fibers over a base manifold with symplectic fibers, the fiberwise symplectic forms can often be coupled to the base to build global symplectic structures. This perspective yields Thurston's fibration theorem, Guillemin--Lerman--Sternberg minimal coupling, and Seidel's symplectic Dehn twists along Lagrangian spheres~\cite{McDuffSalamon2017,GuilleminLermanSternberg1996,Seidel2008}.
+
+\section{Symplectic Connections and Coupling Forms}\label{sec:symplectic-fibrations}
+
+\begin{definition}[Symplectic Fibration and Compatible Form]\label{def:symplectic-fibration}
+\uses{def:symplectic-manifold}
+A smooth fiber bundle $\pi : M \to B$ with fiber $(F, \sigma)$ is a \emph{symplectic fibration} if its structure group reduces to $\Symp(F, \sigma)$. A closed $2$-form $\tau \in \Omega^2(M)$ is \emph{compatible} with the fibration if $\tau$ restricts to the fiber symplectic form $\sigma_b$ on each fiber $F_b = \pi^{-1}(b)$.
+\end{definition}
+
+\begin{theorem}[Symplectic Connections and Vertically Closed $2$-Forms]\label{thm:symplectic-connection}
+\lean{Geometry/Symplectic/Fibration/Connection.lean::_root_.TauCeti.IsEhresmannConnection.isSymplectic_iff_isVerticallyClosed}
+\uses{def:symplectic-fibration}
+Let $\pi : M \to B$ be a symplectic fibration with fiber $(F, \sigma)$. A closed (or vertically closed) $2$-form $\tau$ restricting to $\sigma_b$ on every fiber determines a unique Ehresmann connection $\Gamma_\tau$ via the $\tau$-orthogonal complement of the vertical tangent bundle $T^{\mathrm{ver}}M$. The parallel transport of $\Gamma$ preserves the fiber symplectic forms if and only if the associated $2$-form $\tau_\Gamma$ is vertically closed.
+\end{theorem}
+
+\begin{theorem}[Coupling Form of a Hamiltonian Fibration]\label{thm:coupling-form}
+\lean{Geometry/Symplectic/Fibration/HamiltonianCoupling.lean::exists_isClosed_iff_and_existsUnique_isCouplingTwoForm}
+\uses{thm:symplectic-connection, thm:hamiltonian-flux}
+Let $\pi : M \to B$ be a symplectic fibration with compact connected fiber $(F, \sigma)$ and symplectic connection $\Gamma$. There exists a closed $2$-form $\tau \in \Omega^2(M)$ compatible with both the fibers and $\Gamma$ if and only if the curvature of $\Gamma$ is Hamiltonian on every fiber. Moreover, when $H^1(F; \R) = 0$ (or for Hamiltonian holonomy), there is a unique \emph{coupling form} $\tau$ satisfying $\int_F \tau \wedge \sigma^{m-1} = 0$ on every fiber.
+\end{theorem}
+
+\begin{theorem}[Thurston's Theorem on Symplectic Fibrations]\label{thm:thurston-fibration}
+\lean{Geometry/Symplectic/Fibration/Thurston.lean::exists_isSymplectic_restricts_mk_eq}
+\uses{def:symplectic-fibration, thm:coupling-form}
+Let $\pi : M \to B$ be a symplectic fibration with compact fiber $(F, \sigma)$ over a compact symplectic base $(B, \omega_B)$. Suppose there exists a cohomology class $a \in H^2(M; \R)$ whose restriction to each fiber equals $[\sigma] \in H^2(F; \R)$. Then there exists a closed $2$-form $\tau \in a$ restricting to $\sigma_b$ on every fiber, and for all sufficiently large $K > 0$ the form
+\[
+  \omega_K = \tau + K\,\pi^*\omega_B
+\]
+is symplectic on $M$.
+\end{theorem}
+
+\section{Lagrangian Spheres and Symplectic Dehn Twists}\label{sec:dehn-twists}
+
+\begin{intuition}
+In dimension~$2$, a Dehn twist around an embedded circle $S^1 \subset \Sigma$ cuts along $S^1$, performs a full twist, and glues back. Because $T^*S^n$ is symplectomorphic to the neighbourhood of any Lagrangian $n$-sphere (Theorem~\ref{thm:weinstein-lagrangian}), the normalized geodesic flow on $T^*S^n \setminus S^n$ induces a half-turn on the boundary that coincides with the antipodal map on the zero section $S^n$---generalizing Dehn twists to all even dimensions!
+\end{intuition}
+
+\begin{theorem}[Symplectic Dehn Twists along Framed Lagrangian Spheres]\label{thm:dehn-twist}
+\lean{Geometry/Symplectic/DehnTwist/Sphere.lean::dehnTwist_isSymplectic_and_framing_invariant}
+\uses{thm:weinstein-lagrangian, thm:cotangent-bundle}
+Every framed Lagrangian sphere $L \cong S^n \hookrightarrow (M^{2n}, \omega)$ determines a compactly supported symplectomorphism $\tau_L \in \Symp^c(M, \omega)$---the \emph{symplectic Dehn twist} along $L$---supported in an arbitrarily small Weinstein neighbourhood of $L$. Up to symplectic isotopy, $\tau_L$ depends only on the equivalence class of the framing of $L$ and restricts on $L$ to the antipodal map.
+\end{theorem}

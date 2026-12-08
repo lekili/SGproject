@@ -1,0 +1,86 @@
+name: Build & Deploy SGproject (Web + PDFs)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout SGproject
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: site/package-lock.json
+
+      - name: Validate LaTeX tags & build content JSON
+        run: python3 pipeline/build_content.py --check
+
+      - name: Install TeX Live (for Skeletal & Full PDF editions)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-science texlive-pictures texlive-fonts-recommended
+
+      - name: Generate vector PDF snapshots & compile Skeletal/Full PDFs
+        run: |
+          python3 pipeline/generate_snapshots.py
+          python3 pipeline/build_pdfs.py
+
+      - name: Install web dependencies & build Astro + Pagefind site
+        env:
+          BASE_PATH: /SGproject
+          SITE_URL: https://lekili.github.io
+          PUBLIC_PROOF_WORKER_URL: ${{ vars.PUBLIC_PROOF_WORKER_URL }}
+          PUBLIC_GISCUS_REPO_ID: ${{ vars.PUBLIC_GISCUS_REPO_ID }}
+          PUBLIC_GISCUS_CATEGORY_ID: ${{ vars.PUBLIC_GISCUS_CATEGORY_ID }}
+        run: |
+          npm --prefix site ci
+          npm --prefix site run check
+          npm --prefix site run build
+
+      - name: Upload PDF artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sgproject-pdfs
+          path: dist-pdf/*.pdf
+
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

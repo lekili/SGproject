@@ -1,0 +1,54 @@
+\chapter{Almost Complex Structures and Pseudoholomorphic Curves}\label{chap:almost-complex}
+
+Gromov's revolutionary insight was that equipping a symplectic manifold $(M, \omega)$ with a compatible almost complex structure $J$ turns the purely topological study of $(M, \omega)$ into an elliptic PDE problem: studying $J$-holomorphic maps $u : (\Sigma, j) \to (M, J)$. Because the space $\Jcal(M, \omega)$ is contractible, invariants extracted from $J$-holomorphic curves and characteristic classes of $(TM, J)$ depend only on $\omega$~\cite{McDuffSalamon2017,Gromov1985}.
+
+\section{Almost Complex Structures and the K\"ahler Condition}\label{sec:almost-complex-kahler}
+
+\begin{theorem}[Contractibility of $\Jcal(M, \omega)$ and $\Jcal_\tau(M, \omega)$]\label{thm:manifold-compatible-contractible}
+\lean{Geometry/Symplectic/Manifold/AlmostComplex/Contractible.lean::contractibleSpace_compatible_tames_tangent}
+\uses{def:symplectic-manifold, thm:compatible-contractible}
+For every symplectic manifold $(M, \omega)$, both the space $\Jcal(M, \omega)$ of smooth $\omega$-compatible almost complex structures and the space $\Jcal_\tau(M, \omega)$ of $\omega$-tame almost complex structures are nonempty and contractible.
+\end{theorem}
+
+\begin{theorem}[First Chern Class of a Symplectic Manifold]\label{thm:first-chern-class}
+\lean{Geometry/Symplectic/Manifold/FirstChernClass.lean::firstChernClass_wellDefined}
+\uses{thm:manifold-compatible-contractible}
+The first Chern class $c_1(TM, J) \in H^2(M; \Z)$ is independent of the choice of $\omega$-tame (or $\omega$-compatible) almost complex structure $J$, defining a canonical symplectic invariant $c_1(M, \omega) \in H^2(M; \Z)$.
+\end{theorem}
+
+\begin{theorem}[Nijenhuis Tensor and the K\"ahler Criterion]\label{thm:kahler-criterion}
+\lean{Geometry/Symplectic/Manifold/Kahler.lean::Compatible.inner_nijenhuis_and_leviCivita_hom_eq_zero_iff}
+\uses{thm:manifold-compatible-contractible, conv:compatible-metric}
+Let $(M, \omega)$ be a symplectic manifold with an $\omega$-compatible almost complex structure $J$ and associated Riemannian metric $g_J(\cdot, \cdot) = \omega(\cdot, J\cdot)$ with Levi-Civita connection $\nabla$. Then $\nabla J = 0$ if and only if the Nijenhuis tensor $N_J(X, Y) = [JX, JY] - [X, Y] - J[JX, Y] - J[X, JY]$ vanishes identically (equivalently, $(M, \omega, J)$ is K\"ahler).
+\end{theorem}
+
+\begin{theorem}[Fubini--Study K\"ahler Structure on $\CP^n$]\label{thm:fubini-study}
+\lean{Geometry/Manifold/Projectivization/FubiniStudy/Lagrangian.lean::fubiniStudyForm_spec}
+\uses{thm:kahler-criterion}
+Complex projective space $\CP^n$ admits a unique $\U(n+1)$-invariant K\"ahler form $\omega_{\mathrm{FS}}$ normalized so that every projective line $\CP^1 \subset \CP^n$ has symplectic area $\pi$. Moreover, $\mathbb{RP}^n \subset \CP^n$ is an embedded Lagrangian submanifold.
+\end{theorem}
+
+\section{Pseudoholomorphic Curves and the Energy Identity}\label{sec:j-holomorphic-energy}
+
+\begin{intuition}
+The Cauchy--Riemann equation $\dbar_J u = \frac{1}{2}(\dd u + J \circ \dd u \circ j) = 0$ is the nonlinear generalization of holomorphicity. Its magic lies in the energy identity below: for a $J$-holomorphic curve, the analytic $L^2$-energy $E(u)$ collapses to a purely topological quantity---the symplectic area $\int_\Sigma u^*\omega$---which gives an \emph{a priori} uniform energy bound across an entire homology class!
+\end{intuition}
+
+\begin{theorem}[Energy Identity for $J$-Holomorphic Curves]\label{thm:energy-identity}
+\lean{Geometry/Symplectic/JHolomorphic/Energy/Homology.lean::Compatible.energy_identity_and_homology}
+\uses{thm:manifold-compatible-contractible}
+Let $(\Sigma, j)$ be a closed Riemann surface and let $J \in \Jcal(M, \omega)$ be an $\omega$-compatible almost complex structure on $(M, \omega)$. For every smooth map $u : \Sigma \to M$, its Dirichlet energy $E(u) = \frac{1}{2}\int_\Sigma \abs{\dd u}_{g_J}^2\,\dd\vol_\Sigma$ satisfies
+\[
+  E(u) = \int_\Sigma \abs{\dbar_J u}_{g_J}^2\,\dd\vol_\Sigma + \int_\Sigma u^*\omega.
+\]
+Consequently, $E(u) \ge \inner{[\omega]}{u_*[\Sigma]}$, with equality if and only if $u$ is $J$-holomorphic ($\dbar_J u = 0$). In particular, every nonconstant $J$-holomorphic curve has strictly positive symplectic area.
+\end{theorem}
+
+\begin{theorem}[Adjunction Formula in Dimension Four]\label{thm:adjunction-formula}
+\lean{Geometry/Symplectic/Manifold/AlmostComplex/AdjunctionFormula.lean::adjunction_formula}
+\uses{thm:first-chern-class, thm:energy-identity}
+Let $\Sigma \hookrightarrow (M^4, J)$ be a smoothly embedded closed $J$-holomorphic curve of genus $g$ in an almost complex $4$-manifold. Then its self-intersection number $\Sigma \cdot \Sigma$ and first Chern evaluation satisfy
+\[
+  2g - 2 = \Sigma \cdot \Sigma - \inner{c_1(TM, J)}{[\Sigma]}.
+\]
+\end{theorem}

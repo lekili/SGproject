@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DependencyGraph from '../components/DependencyGraph';
+import { sgContent, withBase } from '../lib/content';
+---
+
+<BaseLayout title="Dependency Graph" activeNav="graph">
+  <div class="sg-container">
+    <div style="margin-bottom:1.35rem;">
+      <h1 style="font-family:var(--font-serif);font-size:2.1rem;margin:0 0 0.35rem;">
+        Logical Dependency Graph
+      </h1>
+      <p style="color:var(--ink-muted);margin:0;max-width:760px;">
+        Interactive directed acyclic graph across all {sgContent.graph.nodes.length} definitions,
+        propositions, theorems, and conjectures ({sgContent.graph.edges.length} edges). Click any
+        node to trace its full upstream prerequisite cone and downstream consequences, color-coded
+        by Lean&nbsp;4 formalization status.
+      </p>
+    </div>
+
+    <DependencyGraph
+      client:load
+      nodes={sgContent.graph.nodes}
+      edges={sgContent.graph.edges}
+      tagBaseUrl={withBase('/tag/')}
+    />
+  </div>
+</BaseLayout>

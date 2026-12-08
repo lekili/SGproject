@@ -1,0 +1,14 @@
+{
+  "tag": "001L",
+  "label": "thm:duistermaat-heckman",
+  "lean_key": "Geometry/Symplectic/Hamiltonian/Localization/DuistermaatHeckman.lean::integral_cexp_neg_mul_eq_finsum_fixedPoints",
+  "lean_sha": "33a29bdb12fcfdaf410c1ed3d78cb3b6ba1e4d66",
+  "provider": "pre-cached",
+  "model": "Lean-4-Verified-Exposition",
+  "generated_at": "2026-12-08T21:55:00Z",
+  "levels": {
+    "sketch": "Away from the isolated fixed points $M^{S^1}$, construct an $S^1$-invariant $1$-form $\\theta$ with $\\theta(X) = 1$, making the equivariantly closed form $e^{-\\hbar H + \\omega}$ equivariantly exact on $M \\setminus M^{S^1}$. By Stokes' theorem on the complement of small $\\varepsilon$-balls around the fixed points, the integral reduces to boundary spheres around each $p \\in M^{S^1}$, where the quadratic local normal form evaluates explicitly to $e^{-\\hbar H(p)} / (\\hbar^n \\prod_j k_j(p))$.",
+    "standard": "First restrict to real $\\hbar > 0$; both sides of the Duistermaat--Heckman formula are holomorphic in $\\hbar \\in \\mathbb{C} \\setminus \\{0\\}$ (the left-hand side is an entire moment generating function on the compact manifold $M$), so the identity for all $\\hbar \\in \\mathbb{C} \\setminus \\{0\\}$ follows from the positive real half-line by the identity theorem.\n\nFix an $S^1$-invariant compatible metric $g$ and let $X$ be the fundamental vector field of the period-$1$ generator. On $M \\setminus M^{S^1}$, define the invariant $1$-form $\\theta(v) = g(X, v)/|X|_g^2$, so $\\theta(X) = 1$. In Cartan's equivariant differential $\\mathrm{d}_{\\hbar} = \\mathrm{d} - \\hbar \\iota_X$, the form $\\alpha = e^{-\\hbar H + \\omega}$ is $\\mathrm{d}_{\\hbar}$-closed and on $M \\setminus M^{S^1}$ admits the primitive $\\beta = -\\frac{1}{\\hbar} \\theta \\wedge (1 - \\frac{1}{\\hbar}\\mathrm{d}\\theta)^{-1} \\wedge \\alpha$.\n\nExcising small equivariant Darboux balls $B_\\varepsilon(p)$ around the finitely many fixed points $p \\in M^{S^1}$ (where $H(z) = H(p) + \\pi \\sum_j k_j(p) |z_j|^2$), Stokes' theorem converts the bulk integral into a sum of boundary integrals over $\\partial B_\\varepsilon(p)$. Taking $\\varepsilon \\to 0$ yields the exact Gaussian residue $\\sum_{p \\in M^{S^1}} e^{-\\hbar H(p)} / (\\hbar^n \\prod_{j=1}^n k_j(p))$.",
+    "lean_aligned": "1. **Finiteness & analyticity (`finite_fixedPoints`, `analyticOnNhd_complexMGF_of_mem_Icc`):** Uses isolation `hiso` and compactness to show `fixedPoints Circle M` is finite and that the left-hand side is entire in `ħ : ℂ`.\n2. **Real positive localization (`integral_exp_neg_mul_eq_finsum_of_pos`):** Builds the localizing form (`exists_localizingForm`) via `cutoffWeightOneForm` around equivariant Darboux weight charts (`IsTangentWeights`) and evaluates the Stokes boundary limit.\n3. **Analytic continuation:** Extends equality from `ℝ_{>0}` to all `ħ ≠ 0` in `ℂ`."
+  }
+}

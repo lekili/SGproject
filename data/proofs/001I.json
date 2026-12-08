@@ -1,0 +1,14 @@
+{
+  "tag": "001I",
+  "label": "thm:marsden-weinstein",
+  "lean_key": "Geometry/Symplectic/Hamiltonian/Reduction/ZeroLevel/Tangent.lean::symplecticReduction_zeroLevel",
+  "lean_sha": "33a29bdb12fcfdaf410c1ed3d78cb3b6ba1e4d66",
+  "provider": "pre-cached",
+  "model": "Lean-4-Verified-Exposition",
+  "generated_at": "2026-12-08T21:55:00Z",
+  "levels": {
+    "sketch": "Freeness of $G$ on $\\mu^{-1}(0)$ implies $\\mathrm{d}\\mu_x$ is surjective at every $x \\in \\mu^{-1}(0)$, so $Z = \\mu^{-1}(0)$ is a smooth embedded submanifold. Its symplectic orthogonal $T_x Z^\\omega$ equals the tangent space to the $G$-orbit $T_x(G \\cdot x) \\subseteq T_x Z$, so $Z$ is coisotropic and its characteristic foliation is precisely the $G$-orbit foliation. By linear symplectic reduction, $\\iota^*\\omega$ descends uniquely to a symplectic form on $Z/G$.",
+    "standard": "For every $x \\in Z = \\mu^{-1}(0)$ and $\\xi \\in \\mathfrak{g}$, the moment-map equation $\\langle \\mathrm{d}\\mu_x(v), \\xi \\rangle = -\\omega_x(X_\\xi(x), v)$ identifies $\\ker(\\mathrm{d}\\mu_x)$ with the symplectic orthogonal $(T_x(G\\cdot x))^\\omega$. Because $G$ acts freely on $Z$, the infinitesimal map $\\xi \\mapsto X_\\xi(x)$ is injective, so $\\mathrm{d}\\mu_x$ is surjective. Thus $0$ is a regular value and $Z$ is a smooth embedded submanifold of codimension $\\dim G$.\n\nEquivariance of $\\mu$ ensures that $G$ preserves $Z$, so $T_x(G\\cdot x) \\subseteq T_x Z = (T_x(G\\cdot x))^\\omega$. Taking symplectic orthogonals shows $(T_x Z)^\\omega = T_x(G\\cdot x) \\subseteq T_x Z$; hence $Z$ is coisotropic and its characteristic distribution is exactly the vertical distribution of the principal $G$-bundle $\\pi : Z \\to Z/G$.\n\nSince the $G$-action is free and proper on $Z$, the quotient $M \\sslash G = Z/G$ is a smooth manifold. By $G$-invariance of $\\omega$ and the kernel identification $\\ker(\\iota^*\\omega_x) = T_x(G\\cdot x)$, the pullback $\\iota^*\\omega$ is basic and descends uniquely to a nondegenerate closed $2$-form $\\omega_{\\mathrm{red}}$ with $\\pi^*\\omega_{\\mathrm{red}} = \\iota^*\\omega$.",
+    "lean_aligned": "1. **Submersion at zero (`Function.Surjective (h.differential x)`):** Uses `hfree` (trivial stabilizer on `μ⁻¹(0)`) to show injectivity of the infinitesimal action, hence surjectivity of `dμ`.\n2. **Embedded zero level & quotient manifolds (`isManifold_zeroLevel`, `isManifold_zeroLevelQuotient`):** Installs the slice-chart manifold structures on `h.zeroLevel` and its proper free `G`-quotient.\n3. **Coisotropy & characteristic foliation (`IsCoisotropicMap`):** Proves `h.zeroLevel ↪ M` is coisotropic with characteristic foliation matching the `G`-orbits, allowing `Coisotropic.Reduction` to descend `σ` uniquely to the reduced symplectic form."
+  }
+}

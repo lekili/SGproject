@@ -1,0 +1,14 @@
+{
+  "tag": "001K",
+  "label": "thm:ags-convexity",
+  "lean_key": "Geometry/Symplectic/Hamiltonian/MomentMap/Convexity.lean::atiyah_guillemin_sternberg",
+  "lean_sha": "33a29bdb12fcfdaf410c1ed3d78cb3b6ba1e4d66",
+  "provider": "pre-cached",
+  "model": "Lean-4-Verified-Exposition",
+  "generated_at": "2026-12-08T21:55:00Z",
+  "levels": {
+    "sketch": "For any generic $\\xi \\in \\mathfrak{t}$, the component $f_\\xi = \\langle \\mu, \\xi \\rangle$ is a Morse--Bott function whose critical submanifolds are symplectic and have only even Morse indices and coindices. Consequently, every level set $f_\\xi^{-1}(c)$ is connected. Inducting on the dimension of the torus $T$ yields connectedness of all $\\mu$-fibers, from which convexity and $\\mu(M) = \\operatorname{conv}(\\mu(M^T))$ follow.",
+    "standard": "Equip $M$ with a $T$-invariant $\\omega$-compatible almost complex structure $J$ and metric $g_J$. By the equivariant Darboux theorem (Marle--Guillemin--Sternberg local normal form), near every fixed point $p \\in M^T$ the torus acts linearly via unitary weights $\\alpha_1, \\dots, \\alpha_n \\in \\mathfrak{t}^*$ and $\\mu(z) = \\mu(p) + \\pi \\sum_{j=1}^n |z_j|^2 \\alpha_j$. In particular, the fixed-point set $M^T$ is a finite union of closed symplectic submanifolds on each of which $\\mu$ is constant.\n\nFor any $\\xi \\in \\mathfrak{t}$, the critical points of $f_\\xi = \\langle \\mu, \\xi \\rangle$ are precisely the fixed points of the closure of $\\{\\exp(t\\xi)\\}$, and at each critical submanifold the Hessian of $f_\\xi$ is $J$-invariant, so all Morse indices and coindices are even. Standard Morse--Bott theory (since no critical submanifold has index $1$ or codimension $1$) guarantees that every level set $f_\\xi^{-1}(c)$ is connected and that $f_\\xi$ has a unique local maximum and minimum.\n\nProceeding by induction on $\\dim T$ along a sequence of rational hyperplanes shows every fiber $\\mu^{-1}(\\eta)$ is connected. Finally, connectedness of fibers for every rational projection implies that $\\mu(M)$ is convex, and its extreme points must occur at fixed points $M^T$, giving $\\mu(M) = \\operatorname{conv}(\\mu(M^T))$.",
+    "lean_aligned": "1. **Sign bridge (`ν = -μ`):** Translates between the textbook moment-map sign and Tau Ceti's opposite sign via `hμν : μ = Neg.neg ∘ ν` and `image_neg_eq_neg`.\n2. **Symplectic fixed-point components (`finite_connectedComponents_fixedPoints_of_compactSpace`):** Proves `fixedPoints G M` has finitely many connected components, each a smooth embedded symplectic submanifold on which `μ` is locally constant.\n3. **Convex hull & connected fibers:** Applies Tau Ceti's Morse--Bott torus convexity machinery (`MomentMap/ConvexHull.lean`) to conclude `range μ = convexHull ℝ (μ '' fixedPoints G M)` and `IsConnected (μ ⁻¹' {η})`."
+  }
+}

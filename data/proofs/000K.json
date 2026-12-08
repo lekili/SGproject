@@ -1,0 +1,14 @@
+{
+  "tag": "000K",
+  "label": "thm:affine-nonsqueezing",
+  "lean_key": "Analysis/InnerProductSpace/Symplectic/Nonsqueezing.lean::le_of_mem_symplecticGroup_of_image_closedBall_subset_stdCylinder",
+  "lean_sha": "33a29bdb12fcfdaf410c1ed3d78cb3b6ba1e4d66",
+  "provider": "pre-cached",
+  "model": "Lean-4-Verified-Exposition",
+  "generated_at": "2026-12-08T21:55:00Z",
+  "levels": {
+    "sketch": "Translate to reduce to $z_0 = 0$. The linear symplectic map $A \\in \\operatorname{Sp}(2n)$ satisfies $\\omega_0(A^T e_1, A^T f_1) = 1$, so Cauchy--Schwarz forces $\\|A^T e_1\\| \\cdot \\|A^T f_1\\| \\ge 1$. Evaluating $A$ on unit vectors parallel to $A^T e_1$ and $A^T f_1$ gives $r\\|A^T e_1\\| \\le R$ and $r\\|A^T f_1\\| \\le R$, whose product yields $r^2 \\le R^2$.",
+    "standard": "Let $f(z) = Az + z_0$ with $A \\in \\operatorname{Sp}(2n)$, and assume $f(B^{2n}(r)) \\subseteq Z^{2n}(R)$. Let $e_1, f_1$ be the first canonical Darboux basis vectors corresponding to $(x_1, y_1)$, so the cylinder condition reads $\\langle f(z), e_1 \\rangle^2 + \\langle f(z), f_1 \\rangle^2 \\le R^2$ for all $\\|z\\| \\le r$.\n\nBecause $B^{2n}(r)$ is centrally symmetric around $0$, replacing $z$ by $-z$ and applying the triangle inequality eliminates the translation $z_0$: for every $z \\in B^{2n}(r)$, $\\langle Az, e_1 \\rangle^2 + \\langle Az, f_1 \\rangle^2 \\le R^2$. Set $u = A^T e_1$ and $v = A^T f_1$. Evaluating at $z = r u / \\|u\\|$ and $z = r v / \\|v\\|$ yields $r\\|u\\| \\le R$ and $r\\|v\\| \\le R$.\n\nOn the other hand, since $A \\in \\operatorname{Sp}(2n)$, we have $A^T \\in \\operatorname{Sp}(2n)$ as well, so $1 = \\omega_0(e_1, f_1) = \\omega_0(A^T e_1, A^T f_1) = \\langle J_0 u, v \\rangle \\le \\|J_0 u\\|\\,\\|v\\| = \\|u\\|\\,\\|v\\|$. Multiplying the two bounds gives $r^2 \\le r^2 \\|u\\|\\,\\|v\\| \\le R^2$, hence $r \\le R$.",
+    "lean_aligned": "1. **Symplectic linear equivalence (`LinearEquiv.ofBijective`):** From `hA : A ∈ Matrix.symplecticGroup ι ℝ`, `mem_symplecticGroup_iff_forall_stdForm` shows `Matrix.toEuclideanLin A` preserves `stdForm ι`, hence is bijective via `bijective_of_forall_apply_eq_or_forall_apply_eq_neg`.\n2. **Affine packaging (`AffineEquiv.constVAdd`):** Composes the linear equivalence with translation by `z₀` and proves membership in `affineSymplecticGroup` via `mem_affineSymplecticGroup_stdForm_iff_matrix`.\n3. **Cauchy--Schwarz core (`le_of_image_closedBall_subset_stdCylinder`):** Uses the adjoint vectors $u = A^* e_i$, $v = A^* f_i$, bounds $r\\|u\\| \\le R$ and $r\\|v\\| \\le R$, and closes with `r * r * (‖u‖ * ‖v‖) ≤ R * R` and `nlinarith`."
+  }
+}

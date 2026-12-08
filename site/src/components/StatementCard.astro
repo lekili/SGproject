@@ -1,0 +1,105 @@
+---
+import ProofDrawer from './ProofDrawer';
+import type { DepChip } from './ProofDrawer';
+import {
+  sgContent,
+  renderBlocksHtml,
+  renderInlineNodes,
+  withBase,
+  type StatementBlock,
+} from '../lib/content';
+
+interface Props {
+  statement: StatementBlock;
+  defaultOpenProof?: boolean;
+}
+
+const { statement, defaultOpenProof = false } = Astro.props;
+
+const bodyHtml = renderBlocksHtml(statement.blocks);
+const titleHtml =
+  statement.titleInline && statement.titleInline.length > 0
+    ? renderInlineNodes(statement.titleInline)
+    : statement.title;
+
+const handwrittenProofHtml = statement.handwrittenProof
+  ? renderBlocksHtml(statement.handwrittenProof)
+  : null;
+
+const makeChip = (t: string): DepChip | null => {
+  const e = sgContent.tags[t];
+  if (!e) return null;
+  return {
+    tag: e.tag,
+    number: e.number,
+    kindLabel: e.kindLabel,
+    title: e.title,
+    leanStatus: e.leanStatus,
+    tagUrl: withBase(e.tagUrl),
+  };
+};
+
+const usesChips = statement.uses.map(makeChip).filter((x): x is DepChip => Boolean(x));
+const usedByChips = statement.usedBy.map(makeChip).filter((x): x is DepChip => Boolean(x));
+
+const tagEntry = sgContent.tags[statement.tag];
+const workerUrl = import.meta.env.PUBLIC_PROOF_WORKER_URL || '';
+---
+
+<article id={`tag-${statement.tag}`} class="sg-statement" data-env={statement.env}>
+  <header class="sg-statement-head">
+    <div class="sg-statement-heading">
+      <span>
+        {statement.kindLabel} {statement.number}
+      </span>
+      {titleHtml && (
+        <span class="sg-statement-title">
+          (<Fragment set:html={titleHtml} />)
+        </span>
+      )}
+    </div>
+
+    <div class="sg-statement-meta">
+      {statement.leanStatus === 'proved' && (
+        <span class="sg-status-pill sg-status-proved" title="Verified sorry-free in FormalCommons/symplectic-geometry">
+          ● Lean 4 Verified
+        </span>
+      )}
+      {statement.leanStatus === 'sorry' && (
+        <span class="sg-status-pill sg-status-sorry">◐ Lean In Progress</span>
+      )}
+      {statement.leanStatus === 'informal' && (
+        <span class="sg-status-pill sg-status-informal">○ Informal</span>
+      )}
+      {statement.leanStatus === 'stale' && (
+        <span class="sg-status-pill sg-status-stale">! Stale Lean Link</span>
+      )}
+
+      <a href={withBase(`/tag/${statement.tag}`)} class="sg-tag-pill" title={`Permanent URL for Tag ${statement.tag}`}>
+        Tag {statement.tag}
+      </a>
+    </div>
+  </header>
+
+  <div class="sg-statement-body" set:html={bodyHtml} />
+
+  <ProofDrawer
+    client:visible
+    tag={statement.tag}
+    label={statement.label}
+    kindLabel={statement.kindLabel}
+    number={statement.number}
+    title={statement.title}
+    statementExcerpt={tagEntry?.excerpt || ''}
+    leanStatus={statement.leanStatus}
+    lean={statement.lean}
+    leanCommit={sgContent.meta.leanCommit}
+    cachedProof={statement.cachedProof}
+    handwrittenProofHtml={handwrittenProofHtml}
+    macros={sgContent.macros}
+    uses={usesChips}
+    usedBy={usedByChips}
+    defaultOpen={defaultOpenProof}
+    workerUrl={workerUrl}
+  />
+</article>

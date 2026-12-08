@@ -1,0 +1,14 @@
+{
+  "tag": "000U",
+  "label": "thm:relative-moser",
+  "lean_key": "Geometry/Symplectic/Moser/Relative.lean::exists_diffeomorph_opens_of_eq_along",
+  "lean_sha": "33a29bdb12fcfdaf410c1ed3d78cb3b6ba1e4d66",
+  "provider": "pre-cached",
+  "model": "Lean-4-Verified-Exposition",
+  "generated_at": "2026-12-08T21:55:00Z",
+  "levels": {
+    "sketch": "Form the convex path $\\omega_s = \\omega_0 + s(\\omega_1 - \\omega_0)$. Since $\\omega_0 = \\omega_1$ along $Q$, every $\\omega_s$ stays nondegenerate on a tubular neighbourhood $W$ of $Q$. By the relative Poincaré lemma, $\\omega_1 - \\omega_0 = \\mathrm{d}\\beta$ on $W$ for a $1$-form $\\beta$ vanishing together with its first jet along $Q$. The Moser vector field $X_s$ therefore vanishes to second order along $Q$, so its time-$1$ flow fixes $Q$ with identity derivative.",
+    "standard": "Consider the linear interpolation $\\omega_s = \\omega_0 + s(\\omega_1 - \\omega_0)$ for $s \\in [0,1]$. At every point $q \\in Q$, the hypothesis $\\omega_1|_q = \\omega_0|_q$ implies $\\omega_s|_q = \\omega_0|_q$, which is nondegenerate. By compactness of $Q$ and openness of nondegeneracy, there exists an open tubular neighbourhood $W$ of $Q$ on which $\\omega_s$ is symplectic for all $s \\in [0,1]$.\n\nApplying the relative Poincaré lemma along the tubular retraction onto $Q$ produces a smooth $1$-form $\\beta \\in \\Omega^1(W)$ with $\\mathrm{d}\\beta = \\omega_1 - \\omega_0$ such that $\\beta$ vanishes to second order along $Q$ (both $\\beta|_Q = 0$ and its first derivative vanishes along $Q$).\n\nSolving $\\iota_{X_s}\\omega_s = -\\beta$ on $W$ yields a smooth time-dependent vector field $X_s$ that vanishes together with its first jet on $Q$. Shrinking $W$ to a smaller open neighbourhood $U_0$ of $Q$ so that the flow exists up to time $1$, the time-$1$ map $\\psi : U_0 \\to U_1 = \\psi(U_0)$ satisfies $\\psi|_Q = \\operatorname{id}_Q$, $\\mathrm{d}\\psi|_Q = \\operatorname{id}_{TM|_Q}$, and $\\psi^*\\omega_1 = \\omega_0$. Taking $Q = \\{p\\}$ after pulling back $\\omega_0$ via a linear Darboux frame yields Darboux's theorem.",
+    "lean_aligned": "1. **Openness of nondegeneracy along the segment (`hfO`):** Proves `range f` lies in the open set `{x | ∀ s ∈ [0,1], (σ₀ + s • (σ₁ - σ₀)).bilinFormAt x is nondegenerate}` via `bilinFormAt_add_smul_sub_of_eq`.\n2. **Relative primitive vanishing to 2nd order (`exists_smoothForm_relative_primitive_sub`):** Constructs a tubular open set `W` and primitive `β` with `dβ = σ₁ - σ₀` and vanishing 0-jet and 1-jet (`hβ0`, `hβ1`) along `f(Q)`.\n3. **Local Moser flow (`SmoothTwoForm.exists_local_moser`):** Integrates the Moser field on `W`, yielding open neighbourhoods `U₀, U₁` and `φ : U₀ ≃ₘ U₁` with `φ = id` and `mfderiv φ = id` along `f(Q)`."
+  }
+}

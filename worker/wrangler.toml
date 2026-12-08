@@ -1,0 +1,16 @@
+name = "sgproject-proof-worker"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Provider-agnostic switch: "gemini" | "anthropic" | "openai"
+LLM_PROVIDER = "gemini"
+# Optional model override (defaults: gemini-flash-latest, claude-sonnet-4-20250514, gpt-4.1-mini)
+LLM_MODEL = "gemini-flash-latest"
+# Comma-separated CORS allowlist (include your GitHub Pages origin)
+ALLOWED_ORIGINS = "https://lekili.github.io,http://localhost:4321"
+
+# Uncomment after running `wrangler kv namespace create PROOF_CACHE`:
+# [[kv_namespaces]]
+# binding = "PROOF_CACHE"
+# id = "<your-kv-namespace-id>"

@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { sgContent, getChapterStats, withBase } from '../lib/content';
+
+const { stats } = sgContent.meta;
+const mainChapters = sgContent.chapters.filter((c) => !c.isConventions);
+const leanPct = stats.theorems > 0 ? Math.round((stats.proved / stats.theorems) * 100) : 0;
+---
+
+<BaseLayout title="Atlas" activeNav="home">
+  <div class="sg-container">
+    <section class="sg-hero">
+      <div class="sg-hero-eyebrow">
+        <span>● SGproject · v0.1</span>
+        <span>·</span>
+        <span>Aligned with FormalCommons/symplectic-geometry @ {sgContent.meta.leanCommit.slice(0, 8)}</span>
+      </div>
+      <h1>The Symplectic Geometry Project</h1>
+      <p class="sg-hero-lead">
+        A modern, Stacks-Project-style living reference and <em>narrated skeletal textbook</em> for
+        symplectic topology. Every chapter, definition, and theorem carries an immutable 4-character
+        tag—with proofs dynamically synthesized on demand from verified Lean&nbsp;4 formalizations
+        and accompanied by interactive 3D/2D geometric laboratories.
+      </p>
+      <div class="sg-hero-cta">
+        <a href={withBase('/chapters/linear-symplectic')} class="sg-btn sg-btn-primary">
+          Start Reading (Chapter 1) →
+        </a>
+        <a href={withBase('/graph')} class="sg-btn">Explore Dependency Graph</a>
+        <a href={withBase('/visualizations')} class="sg-btn sg-btn-teal">
+          Interactive 3D Visualizations
+        </a>
+        <a href={withBase('/pdf/SGproject-skeletal.pdf')} class="sg-btn" target="_blank">
+          Skeletal PDF ↓
+        </a>
+        <a href={withBase('/pdf/SGproject-full.pdf')} class="sg-btn" target="_blank">
+          Full PDF ↓
+        </a>
+      </div>
+    </section>
+
+    <section class="sg-stats-grid" aria-label="Project statistics">
+      <div class="sg-stat-card">
+        <div class="sg-stat-value">{stats.tags}</div>
+        <div class="sg-stat-label">Permanent Stacks-Style Tags</div>
+      </div>
+      <div class="sg-stat-card">
+        <div class="sg-stat-value" style="color:var(--teal);">{stats.proved}</div>
+        <div class="sg-stat-label">Lean 4 Verified Results ({leanPct}% of theorems)</div>
+      </div>
+      <div class="sg-stat-card">
+        <div class="sg-stat-value" style="color:var(--violet);">{stats.informal}</div>
+        <div class="sg-stat-label">Informal / Frontier Results (Lean-optional)</div>
+      </div>
+      <div class="sg-stat-card">
+        <div class="sg-stat-value">{stats.leanTotalMilestones}</div>
+        <div class="sg-stat-label">FormalCommons Milestones Indexed</div>
+      </div>
+      <div class="sg-stat-card">
+        <div class="sg-stat-value">{stats.visualizations}</div>
+        <div class="sg-stat-label">Interactive Symplectic Labs</div>
+      </div>
+    </section>
+
+    <div class="sg-section-heading">
+      <h2>Symplectic Geometry Atlas</h2>
+      <a href={withBase('/chapters/conventions')} style="font-size:0.88rem;">
+        View Global Sign Conventions →
+      </a>
+    </div>
+
+    <section class="sg-chapter-grid">
+      {mainChapters.map((ch) => {
+        const cs = getChapterStats(ch);
+        const pct = cs.statements > 0 ? Math.round((cs.proved / cs.statements) * 100) : 0;
+        const introText = sgContent.tags[ch.tag]?.excerpt || '';
+        return (
+          <a href={withBase(`/chapters/${ch.slug}`)} class="sg-chapter-card">
+            <div>
+              <div class="sg-chapter-num">
+                <span>Chapter {ch.number}</span>
+                <span class="sg-tag-pill">Tag {ch.tag}</span>
+              </div>
+              <h3>{ch.title}</h3>
+              <p class="sg-chapter-excerpt">{introText}</p>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--ink-muted);">
+                <span>
+                  {cs.proved > 0
+                    ? `${cs.proved} Lean-verified`
+                    : `${cs.informal} informal frontier`}
+                  {cs.vizCount > 0 ? ` · ${cs.vizCount} interactive viz` : ''}
+                </span>
+                <span>{cs.statements} items</span>
+              </div>
+              <div class="sg-progress-bar">
+                <div class="sg-progress-fill" style={`width:${pct}%;`} />
+              </div>
+            </div>
+          </a>
+        );
+      })}
+    </section>
+
+    <div class="sg-section-heading">
+      <h2>Featured Theorems &amp; Interactive Proofs</h2>
+      <a href={withBase('/lean')} style="font-size:0.88rem;">All 168 FormalCommons Milestones →</a>
+    </div>
+
+    <section class="sg-chapter-grid" style="margin-bottom:0;">
+      {['000K', '000T', '000V', '001C', '001K', '0028'].map((t) => {
+        const item = sgContent.tags[t];
+        if (!item) return null;
+        return (
+          <a href={withBase(item.tagUrl)} class="sg-chapter-card">
+            <div>
+              <div class="sg-chapter-num">
+                <span>
+                  {item.kindLabel} {item.number}
+                </span>
+                <span
+                  class={`sg-status-pill ${
+                    item.leanStatus === 'proved' ? 'sg-status-proved' : 'sg-status-informal'
+                  }`}
+                >
+                  {item.leanStatus === 'proved' ? '● Lean 4' : '○ Informal'}
+                </span>
+              </div>
+              <h3 style="font-size:1.12rem;">{item.title}</h3>
+              <p class="sg-chapter-excerpt">{item.excerpt}</p>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--ink-faint);">
+              <span class="sg-tag-pill">Tag {item.tag}</span>
+              <span>
+                {item.cachedProof
+                  ? 'Instant Lean Proof + Live API →'
+                  : item.handwrittenProof
+                    ? 'Author Proof + Dependencies →'
+                    : 'Open Tag Page →'}
+              </span>
+            </div>
+          </a>
+        );
+      })}
+    </section>
+  </div>
+</BaseLayout>

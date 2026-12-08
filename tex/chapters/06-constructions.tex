@@ -1,0 +1,55 @@
+\chapter{Constructing Symplectic Manifolds}\label{chap:constructions}
+
+A central challenge in symplectic topology is constructing rich families of symplectic manifolds---including non-K\"ahler examples---and understanding the global topology of the space of symplectic forms. Four landmark techniques dominate the field: symplectic blowup, Gompf's symplectic fiber sum, Donaldson's asymptotically holomorphic hypersurfaces and Lefschetz pencils, and Gromov's $h$-principle on open manifolds~\cite{McDuffSalamon2017,Gompf1995,Donaldson1996,Donaldson1999}.
+
+\section{Symplectic Blowup and Symplectic Fiber Sum}\label{sec:blowup-sum}
+
+\begin{theorem}[Symplectic Blowup along a Ball]\label{thm:symplectic-blowup}
+\lean{Geometry/Symplectic/Blowup/Weight/Collapse.lean::isSymplectic_form_and_divisor}
+\uses{thm:fubini-study, thm:relative-moser}
+Let $\iota : (B^{2n}(\lambda), \omega_0) \hookrightarrow (M^{2n}, \omega)$ be a symplectic ball embedding of capacity $\pi \lambda^2$. Replacing the interior of $\iota(B^{2n}(\lambda))$ by the complex blowup model collapses the boundary sphere $S^{2n-1}(\lambda)$ along the Hopf fibration onto an embedded symplectic exceptional divisor $E \cong \CP^{n-1}$ with symplectic area $\pi\lambda^2$ on a line, producing a symplectic manifold $(\widetilde{M}, \widetilde{\omega}_\lambda)$ whose form agrees with $\omega$ outside the ball.
+\end{theorem}
+
+\begin{theorem}[Symplectic Blowdown]\label{thm:symplectic-blowdown}
+\lean{Geometry/Symplectic/Blowup/Blowdown.lean::exists_blowdown}
+\uses{thm:symplectic-blowup, thm:symplectic-neighbourhood}
+Conversely, if $E \cong \CP^{n-1} \hookrightarrow (M^{2n}, \omega)$ is an embedded symplectic submanifold with normal bundle $\Ocal(-1)$ and line area $\pi\lambda^2$, then $M$ arises as the symplectic blowup of a symplectic manifold $(M', \omega')$ along a symplectic ball of radius $\lambda$.
+\end{theorem}
+
+\begin{theorem}[Symplectic Fiber Sum]\label{thm:symplectic-fiber-sum}
+\lean{Geometry/Symplectic/Sum/Fibre.lean::exists_isSymplectic_fiberSum}
+\uses{thm:symplectic-neighbourhood}
+Let $(M_1, \omega_1)$ and $(M_2, \omega_2)$ be symplectic manifolds containing codimension-$2$ compact symplectic submanifolds $\iota_1 : Q \hookrightarrow M_1$ and $\iota_2 : Q \hookrightarrow M_2$ pulling back $\omega_1$ and $\omega_2$ to the same form $\tau$ on $Q$, equipped with opposite symplectic normal framings (trivial normal bundles). Then for sufficiently small tube radii, gluing $M_1 \setminus \nu(Q)$ to $M_2 \setminus \nu(Q)$ along their collar boundaries produces a smooth symplectic manifold $M_1 \#_Q M_2$ extending $\omega_1$ and $\omega_2$ outside the collars.
+\end{theorem}
+
+\begin{theorem}[Gompf's Realization of Finitely Presented Groups]\label{thm:gompf-groups}
+\lean{Geometry/Symplectic/Sum/FinitelyPresented.lean::exists_fundamentalGroup_mulEquiv}
+\uses{thm:symplectic-fiber-sum}
+Every finitely presented group $G$ occurs as the fundamental group $\pi_1(M)$ of a closed connected symplectic $4$-manifold $(M^4, \omega)$. In particular, there exist abundant closed symplectic $4$-manifolds that admit no K\"ahler structure.
+\end{theorem}
+
+\section{Donaldson Hypersurfaces and Lefschetz Pencils}\label{sec:donaldson-lefschetz}
+
+\begin{theorem}[Donaldson's Symplectic Hypersurface Theorem]\label{thm:donaldson-hypersurface}
+\lean{Geometry/Symplectic/AsymptoticallyHolomorphic/Hypersurface.lean::exists_symplecticHypersurface}
+\uses{thm:manifold-compatible-contractible, thm:first-chern-class}
+Let $(M^{2n}, \omega)$ be a closed symplectic manifold whose symplectic class $[\omega]$ is integral ($[\omega] \in H^2(M; \Z)$). Then for every sufficiently large integer $k \gg 0$, there exists a closed codimension-$2$ symplectic submanifold $W_k \subset (M, \omega)$ that is Poincar\'e dual to $k[\omega]$, obtained as the zero locus of a uniformly transverse asymptotically holomorphic section of $L^{\otimes k}$.
+\end{theorem}
+
+\begin{theorem}[Donaldson's Lefschetz Pencil Theorem in Dimension Four]\label{thm:donaldson-lefschetz}
+\lean{Geometry/Symplectic/Lefschetz/Pencil.lean::exists_isLefschetzPencil}
+\uses{thm:donaldson-hypersurface, thm:symplectic-blowup}
+Every closed symplectic $4$-manifold $(M^4, \omega)$ with integral class $[\omega]$ admits a topological symplectic Lefschetz pencil whose fibers are Poincar\'e dual to $k[\omega]$ for $k \gg 0$. Blowing up the finite base locus yields a symplectic Lefschetz fibration over $S^2$ whose vanishing cycles generate monodromy by symplectic Dehn twists (Theorem~\ref{thm:dehn-twist}).
+\end{theorem}
+
+\section{Gromov's $h$-Principle on Open Manifolds}\label{sec:h-principle}
+
+\begin{intuition}
+On closed manifolds, symplectic geometry exhibits dramatic rigidity (Gromov nonsqueezing, Floer homology). On \emph{open} manifolds (with no compact connected components), flexibility reigns: the topological existence of a nondegenerate $2$-form and a cohomology class is the \emph{only} obstruction to finding a genuine closed symplectic form!
+\end{intuition}
+
+\begin{theorem}[Gromov's Symplectic $h$-Principle on Open Manifolds]\label{thm:gromov-h-principle}
+\lean{Geometry/Symplectic/HPrinciple/OpenManifold.lean::IsNondegenerate.exists_homotopy_isSymplectic}
+\uses{def:symplectic-manifold}
+Let $M$ be a smooth manifold without boundary none of whose connected components is compact, let $\alpha$ be a closed $2$-form on $M$, and let $\tau$ be any nondegenerate smooth $2$-form on $M$. Then $\tau$ is homotopic through nondegenerate $2$-forms to a symplectic form $\omega$ lying in the de Rham cohomology class $[\alpha] \in H^2_{\mathrm{dR}}(M; \R)$.
+\end{theorem}

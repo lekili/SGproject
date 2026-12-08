@@ -1,0 +1,90 @@
+\chapter{Symplectic Manifolds, Moser Isotopy and Contact Geometry}\label{chap:symplectic-manifolds}
+
+Passing from linear algebra to smooth manifolds replaces constant skew-symmetric forms with closed nondegenerate $2$-forms. The closedness condition $\dd\omega = 0$ is miraculously powerful: via Moser's deformation trick, it eliminates all local invariants (Darboux's theorem and Weinstein's neighbourhood theorems) and ties the dynamics of Hamiltonian flows directly to cohomology through the flux homomorphism~\cite{McDuffSalamon2017,CannasdaSilva2001}.
+
+\section{Symplectic Manifolds and Cotangent Bundles}\label{sec:symplectic-manifolds}
+
+\begin{definition}[Symplectic Manifold]\label{def:symplectic-manifold}
+\uses{def:symplectic-vector-space}
+A \emph{symplectic manifold} $(M, \omega)$ is a smooth manifold $M$ equipped with a closed ($\dd\omega = 0$), pointwise nondegenerate smooth $2$-form $\omega \in \Omega^2(M)$. A diffeomorphism $\varphi : (M_1, \omega_1) \to (M_2, \omega_2)$ is a \emph{symplectomorphism} if $\varphi^*\omega_2 = \omega_1$.
+\end{definition}
+
+\begin{theorem}[Canonical Symplectic Structure on Cotangent Bundles]\label{thm:cotangent-bundle}
+\lean{Geometry/Symplectic/Cotangent/Bundle/Lift.lean::liouvilleForm_symplecticForm_and_cotangent_lifts}
+\uses{def:symplectic-manifold, conv:cotangent}
+For every smooth manifold $Q$, the canonical $2$-form $\omega_{\mathrm{can}} = -\dd\lambda_{\mathrm{can}}$ makes $(T^*Q, \omega_{\mathrm{can}})$ a symplectic manifold in which the zero section $Q \hookrightarrow T^*Q$ and every cotangent fiber $T^*_q Q$ are Lagrangian submanifolds. Moreover, every diffeomorphism $f : Q_1 \to Q_2$ lifts to a canonical symplectomorphism $f_* : T^*Q_1 \to T^*Q_2$ preserving $\lambda_{\mathrm{can}}$.
+\end{theorem}
+
+\section{Moser Stability and Local Normal Forms}\label{sec:moser-darboux}
+
+\begin{intuition}
+Why does Riemannian geometry have curvature while symplectic geometry has none locally? Because the gauge group of symplectomorphisms is infinite-dimensional: given any path $\omega_t$ of symplectic forms with constant cohomology class, we can write $\frac{\dd}{\dd t}\omega_t = \dd\sigma_t$, solve the algebraic nondegenerate equation $\iota_{X_t}\omega_t = -\sigma_t$, and integrate the time-dependent vector field $X_t$ to pull $\omega_t$ back to $\omega_0$.
+\end{intuition}
+
+\begin{theorem}[Moser Stability Theorem]\label{thm:moser-stability}
+\lean{Geometry/Symplectic/Moser/Stability.lean::exists_diffeotopy_mpullback_eq}
+\uses{def:symplectic-manifold}
+Let $M$ be a closed smooth manifold and let $\{\omega_t\}_{t \in [0,1]}$ be a smooth family of symplectic forms on $M$ lying in a constant de Rham cohomology class $[\omega_t] = [\omega_0] \in H^2_{\mathrm{dR}}(M; \R)$. Then there exists a smooth isotopy $\psi_t : M \to M$ with $\psi_0 = \id_M$ such that $\psi_t^*\omega_t = \omega_0$ for all $t \in [0,1]$.
+\end{theorem}
+
+\begin{theorem}[Relative Moser and Darboux Theorem]\label{thm:relative-moser}
+\lean{Geometry/Symplectic/Moser/Relative.lean::exists_diffeomorph_opens_of_eq_along}
+\uses{thm:moser-stability, thm:linear-darboux}
+Let $Q \subseteq M$ be a compact embedded submanifold and let $\omega_0, \omega_1$ be two symplectic forms on $M$ that agree on $T_q M$ for every $q \in Q$. Then there exist open neighbourhoods $U_0, U_1$ of $Q$ and a diffeomorphism $\psi : U_0 \to U_1$ such that $\psi|_Q = \id_Q$, $\dd\psi|_Q = \id_{TM|_Q}$, and $\psi^*\omega_1 = \omega_0$. In particular, taking $Q = \{p\}$ yields \emph{Darboux's theorem}: every point in $(M^{2n}, \omega)$ has a coordinate chart in which $\omega = \sum_{j=1}^n \dd x_j \wedge \dd y_j$.
+\end{theorem}
+
+\begin{theorem}[Weinstein Lagrangian Neighbourhood Theorem]\label{thm:weinstein-lagrangian}
+\lean{Geometry/Symplectic/Neighborhood/Lagrangian.lean::IsLagrangianMap.exists_symplectomorphism_cotangent}
+\uses{thm:cotangent-bundle, thm:relative-moser}
+Let $L \hookrightarrow (M, \omega)$ be a compact embedded Lagrangian submanifold. Then there exist an open neighbourhood $U \subseteq T^*L$ of the zero section, an open neighbourhood $V \subseteq M$ of $L$, and a symplectomorphism $\psi : (U, \omega_{\mathrm{can}}) \to (V, \omega)$ restricting to the identity on $L$.
+\end{theorem}
+
+\begin{theorem}[Symplectic Neighbourhood Theorem]\label{thm:symplectic-neighbourhood}
+\lean{Geometry/Symplectic/Neighborhood/Symplectic.lean::HasSymplecticTangentImages.exists_symplectomorphism_opens}
+\uses{thm:relative-moser}
+Let $\iota_0 : Q \hookrightarrow (M_0, \omega_0)$ and $\iota_1 : Q \hookrightarrow (M_1, \omega_1)$ be compact symplectic submanifolds pulling back the ambient forms to the same symplectic form on $Q$. Any symplectic vector-bundle isomorphism $\Phi : N_0 \xrightarrow{\sim} N_1$ between their symplectic normal bundles extends to a symplectomorphism between open neighbourhoods of $\iota_0(Q)$ and $\iota_1(Q)$.
+\end{theorem}
+
+\section{Hamiltonian Flows, Poisson Brackets and Flux}\label{sec:hamiltonian-flux}
+
+\begin{theorem}[Hamiltonian Flows and the Poisson Algebra]\label{thm:hamiltonian-poisson}
+\lean{Geometry/Symplectic/Hamiltonian/PoissonAlgebra.lean::hamiltonianFlow_and_poissonAlgebra}
+\uses{def:symplectic-manifold, conv:hamiltonian-signs}
+For any smooth function $H \in C^\infty(M)$ on a symplectic manifold $(M, \omega)$, the flow $\phi_H^t$ of its Hamiltonian vector field $X_H$ (defined by $\iota_{X_H}\omega = \dd H$) preserves both $\omega$ and $H$. Moreover, the Poisson bracket $\pbrack{F}{G} = \omega(X_F, X_G)$ endows $C^\infty(M)$ with a Lie algebra structure satisfying $X_{\pbrack{F}{G}} = -[X_F, X_G]$ (up to the chosen Lie-bracket sign).
+\end{theorem}
+
+\viz[caption={Interactive Hamiltonian phase portrait: as a region evolves under the symplectic flow $\phi_H^t$, its shape shears dramatically into filaments while its symplectic area $\int \omega$ remains strictly constant.}]{hamiltonian-flow}
+
+\begin{theorem}[Hamiltonian Group Normality and Flux]\label{thm:hamiltonian-flux}
+\lean{Geometry/Symplectic/Flux/CompactSupport.lean::isHamiltonian_iff_and_normal_hamiltonianGroup}
+\uses{thm:hamiltonian-poisson}
+On a closed symplectic manifold $(M, \omega)$, the group $\Ham(M, \omega)$ of time-$1$ maps of smooth time-dependent Hamiltonian isotopies forms a normal subgroup of $\Symp_0(M, \omega)$. A symplectic isotopy $\{\psi_t\}_{t \in [0,1]}$ generated by $X_t$ is homotopic (rel endpoints) to a Hamiltonian isotopy if and only if its flux class $\Flux(\{\psi_t\}) = \int_0^1 [\iota_{X_t}\omega]\,\dd t \in H^1(M; \R)$ vanishes modulo the flux group $\FluxGrp$.
+\end{theorem}
+
+\section{Contact Geometry, Gray Stability and Liouville Domains}\label{sec:contact-liouville}
+
+Contact manifolds are the odd-dimensional siblings of symplectic manifolds: they appear naturally as convex or contact-type boundaries of exact symplectic manifolds (Liouville domains).
+
+\begin{definition}[Contact Structure and Reeb Field]\label{def:contact-manifold}
+A co-oriented \emph{contact structure} on a $(2n+1)$-dimensional manifold $Y$ is a hyperplane distribution $\xi = \ker \alpha$ where $\alpha \in \Omega^1(Y)$ satisfies $\alpha \wedge (\dd\alpha)^n \neq 0$ everywhere. Its unique \emph{Reeb vector field} $R_\alpha$ is determined by $\iota_{R_\alpha}\dd\alpha = 0$ and $\alpha(R_\alpha) = 1$.
+\end{definition}
+
+\viz[caption={The standard contact structure $\xi_0 = \ker(\dd z - y\,\dd x)$ on $\R^3$: contact planes twist monotonically along the $y$-axis, making $\xi_0$ maximally non-integrable, while Legendrian curves remain everywhere tangent to $\xi_0$.}]{contact-structure}
+
+\begin{theorem}[Gray Stability Theorem]\label{thm:gray-stability}
+\lean{Geometry/Contact/Gray.lean::existsUnique_transports}
+\uses{def:contact-manifold, thm:moser-stability}
+Let $\{\xi_t\}_{t \in [0,1]}$ be a smooth family of contact structures on a closed manifold $Y$. Then there exists a smooth isotopy $\psi_t : Y \to Y$ with $\psi_0 = \id_Y$ such that $(\psi_t)_*(\xi_0) = \xi_t$ for all $t \in [0,1]$.
+\end{theorem}
+
+\begin{theorem}[Strict Contact Darboux Theorem]\label{thm:contact-darboux}
+\lean{Geometry/Contact/Darboux/Strict.lean::SmoothForm.IsContactForm.exists_strictDarbouxChart_reebVectorField_of_finrank_eq}
+\uses{def:contact-manifold, thm:gray-stability}
+Every point in a contact manifold $(Y^{2n+1}, \alpha)$ has an open neighbourhood with coordinates $(x_1,\dots,x_n, y_1,\dots,y_n, z)$ in which $\alpha = \dd z - \sum_{j=1}^n y_j\,\dd x_j$ and $R_\alpha = \partial_z$.
+\end{theorem}
+
+\begin{theorem}[Contact-Type Hypersurfaces and Liouville Collars]\label{thm:contact-type-liouville}
+\lean{Geometry/Symplectic/Liouville/Collar.lean::SmoothEmbedding.exists_isContactForm_iff_exists_liouville}
+\uses{def:symplectic-manifold, def:contact-manifold}
+A compact oriented hypersurface $\Sigma \hookrightarrow (M, \omega)$ is of \emph{contact type} (admitting a contact form $\alpha$ with $\dd\alpha = \omega|_\Sigma$) if and only if there exists a transverse \emph{Liouville vector field} $Z$ defined on a neighbourhood of $\Sigma$ satisfying $\mathcal{L}_Z\omega = \omega$. In this case, the flow of $Z$ produces a collar symplectomorphic to a piece of the symplectization $((-\eps,\eps) \times \Sigma, \dd(e^s\alpha))$.
+\end{theorem}

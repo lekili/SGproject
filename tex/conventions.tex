@@ -1,0 +1,45 @@
+\chapter*{Conventions and Sign Registry}\label{chap:conventions}
+\addcontentsline{toc}{chapter}{Conventions and Sign Registry}
+
+Symplectic geometry is notoriously sensitive to sign and normalization choices. To prevent silent discrepancies across chapters and between informal exposition and Lean~4 formalization, every chapter of \textbf{SGproject} follows the explicit conventions registered below, aligned with McDuff--Salamon~\cite{McDuffSalamon2017} and \texttt{FormalCommons/symplectic-geometry}.
+
+\begin{convention}[Standard Symplectic Model on $\R^{2n}$]\label{conv:standard-model}
+We identify $\R^{2n} \cong \C^n$ via $z_j = x_j + i y_j$. The standard symplectic form $\omega_0$ and standard complex structure $J_0$ satisfy
+\[
+  \omega_0 = \sum_{j=1}^n \dd x_j \wedge \dd y_j, \qquad
+  J_0(x, y) = (-y, x), \qquad
+  \omega_0(z, w) = \inner{J_0 z}{w}.
+\]
+In block matrix form with respect to $(x_1,\dots,x_n, y_1,\dots,y_n)$, we have $J_0 = \begin{pmatrix} 0 & -I_n \\ I_n & 0 \end{pmatrix}$ and $\omega_0(z,w) = z^T (-J_0) w$. A linear map $A \in \GL(2n, \R)$ lies in $\Sp(2n)$ iff $A^T J_0 A = J_0$.
+\end{convention}
+
+\begin{convention}[Compatible Metric and Tame Almost Complex Structures]\label{conv:compatible-metric}
+An almost complex structure $J$ on a symplectic manifold $(M, \omega)$ is \emph{$\omega$-tame} if $\omega(v, Jv) > 0$ for all nonzero $v \in TM$, and \emph{$\omega$-compatible} if it is $\omega$-tame and $\omega(Jv, Jw) = \omega(v, w)$. The associated Riemannian metric is
+\[
+  g_J(v, w) = \omega(v, Jw).
+\]
+The Liouville volume form is $\frac{1}{n!}\omega^n$, where $\omega^n$ evaluates to $n!$ on a Darboux basis.
+\end{convention}
+
+\begin{convention}[Cotangent Bundle Canonical Structure]\label{conv:cotangent}
+On the cotangent bundle $\pi : T^*Q \to Q$, the tautological (Liouville) $1$-form $\lambda_{\mathrm{can}}$ is defined at $\xi \in T^*_q Q$ by $(\lambda_{\mathrm{can}})_\xi(v) = \xi(\dd\pi_\xi(v))$, written locally as $\lambda_{\mathrm{can}} = \sum_j p_j\,\dd q_j$. The canonical symplectic form is
+\[
+  \omega_{\mathrm{can}} = -\dd\lambda_{\mathrm{can}} = \sum_{j=1}^n \dd q_j \wedge \dd p_j.
+\]
+\end{convention}
+
+\begin{convention}[Hamiltonian Vector Fields, Poisson Bracket, and Moment Maps]\label{conv:hamiltonian-signs}
+In the manifold chapters (Chapter~2), following McDuff--Salamon~\cite{McDuffSalamon2017}, the Hamiltonian vector field $X_H$ of $H \in C^\infty(M)$ is defined by
+\[
+  \iota_{X_H}\omega = \dd H, \qquad \pbrack{F}{G} = \omega(X_F, X_G) = \dd F(X_G).
+\]
+In the group-actions and fibrations chapters (Chapters~4--5), following the Lie-group convention of \texttt{FormalCommons/symplectic-geometry} so that $X_{[\xi,\eta]} = -[X_\xi, X_\eta]$ matches the standard Lie bracket $[X,Y]$ of vector fields, moment maps $\mu : M \to \mathfrak{g}^*$ satisfy
+\[
+  \iota_{X_\xi}\omega = -\dd\inner{\mu}{\xi} \qquad (\xi \in \mathfrak{g}),
+\]
+which differs only by replacing $\mu$ with $-\mu$ relative to $\iota_{X_H}\omega = \dd H$. Every chapter explicitly states which sign is in force whenever a moment map enters.
+\end{convention}
+
+\begin{convention}[Contact Forms, Symplectization, and Maslov Normalization]\label{conv:contact-maslov}
+The standard contact form on $\R^{2n+1}$ is $\alpha_0 = \dd z - \sum_{j=1}^n y_j\,\dd x_j$ (or its pullback $-\alpha_0 = \sum y_j\,\dd x_j - \dd z$), with Reeb vector field $R = \partial_z$ satisfying $\iota_R \dd\alpha_0 = 0$ and $\alpha_0(R) = 1$. The Maslov index is normalized so that the loop $t \mapsto e^{2\pi i t}$ in $\U(1)$ and the loop $t \mapsto e^{\pi i t}\R$ in the Lagrangian Grassmannian $\Lag(1)$ each have index~$1$.
+\end{convention}

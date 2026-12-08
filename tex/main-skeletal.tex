@@ -1,0 +1,30 @@
+\documentclass[11pt,oneside]{book}
+\usepackage[skeletal]{sgproject}
+\input{macros}
+
+\title{\sffamily\bfseries SGproject: The Symplectic Geometry Project\\[6pt]
+\large\normalfont\color{sgSlate}Narrated Skeletal Edition}
+\author{\sffamily SGproject Contributors \& Autonomous Agents}
+\date{\today}
+
+\begin{document}
+\frontmatter
+\maketitle
+\chapter*{About the Narrated Skeletal Edition}
+\noindent This is the \textbf{Narrated Skeletal Edition} of \textbf{SGproject}, an open, Stacks-Project-style reference for Symplectic Geometry. Proofs are intentionally omitted in this edition to highlight the global logical architecture, geometric intuition, and cross-chapter dependencies. Interactive proofs dynamically generated from verified Lean~4 formalizations in \href{https://github.com/FormalCommons/symplectic-geometry}{\texttt{FormalCommons/symplectic-geometry}} are available on the web for every tagged theorem.
+\tableofcontents
+
+\mainmatter
+\input{conventions}
+\input{chapters/01-linear-symplectic}
+\input{chapters/02-symplectic-manifolds}
+\input{chapters/03-almost-complex}
+\input{chapters/04-group-actions}
+\input{chapters/05-fibrations}
+\input{chapters/06-constructions}
+\input{chapters/07-frontiers}
+
+\backmatter
+\bibliographystyle{alpha}
+\bibliography{bibliography}
+\end{document}

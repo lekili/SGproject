@@ -1,0 +1,14 @@
+{
+  "tag": "000H",
+  "label": "thm:compatible-contractible",
+  "lean_key": "Topology/ComplexStructure/Compatible/Metric.lean::contractibleSpace_compatible_and_homotopyEquiv",
+  "lean_sha": "33a29bdb12fcfdaf410c1ed3d78cb3b6ba1e4d66",
+  "provider": "pre-cached",
+  "model": "Lean-4-Verified-Exposition",
+  "generated_at": "2026-12-08T21:55:00Z",
+  "levels": {
+    "sketch": "Every inner product $g$ on $(V, \\omega)$ defines a skew-adjoint invertible operator $A$ by $\\omega(v, w) = g(Av, w)$. Taking the orthogonal factor $J = (-A^2)^{-1/2} A$ in the polar decomposition produces a canonical $\\omega$-compatible complex structure. This map retracts the convex (hence contractible) cone of inner products onto $\\mathcal{J}(V, \\omega)$.",
+    "standard": "Fix a symplectic vector space $(V, \\omega)$ and let $\\operatorname{Met}(V)$ denote the space of symmetric positive-definite inner products on $V$. Since $\\operatorname{Met}(V)$ is a nonempty convex cone, it is contractible.\n\nDefine $e : \\mathcal{J}(V, \\omega) \\to \\operatorname{Met}(V)$ by $e(J)(v, w) = g_J(v, w) = \\omega(v, Jw)$. Conversely, given $g \\in \\operatorname{Met}(V)$, nondegeneracy defines an invertible operator $A \\in \\operatorname{GL}(V)$ by $\\omega(v, w) = g(Av, w)$. Because $\\omega$ is skew-symmetric and $g$ is symmetric, $A$ is $g$-skew-adjoint ($A^* = -A$), so $-A^2 = A^* A$ is $g$-self-adjoint and strictly positive definite. Let $P = (-A^2)^{1/2}$ be its unique positive-definite square root and set $J_g = P^{-1} A$. Since $P$ commutes with $A$, we have $J_g^2 = P^{-2} A^2 = -\\operatorname{id}$ and $\\omega(v, J_g w) = g(Av, P^{-1}Aw) = g(P^{1/2}v, P^{1/2}w)$ is symmetric and positive definite, so $J_g \\in \\mathcal{J}(V, \\omega)$.\n\nWhen $g = g_J$, we have $A = -J$, $-A^2 = I$, and $J_{g_J} = J$, so $g \\mapsto J_g$ is a continuous left inverse to $e$. Straight-line interpolation in the convex space $\\operatorname{Met}(V)$ yields a homotopy $e(J_g) \\simeq g$, establishing a homotopy equivalence $\\mathcal{J}(V, \\omega) \\simeq \\operatorname{Met}(V)$ and hence contractibility of $\\mathcal{J}(V, \\omega)$.",
+    "lean_aligned": "1. **Nonemptiness (`ω.exists_compatible`):** Produces a basepoint $\\langle J_0, h_0 \\rangle \\in \\{J \\mid \\omega.\\mathrm{Compatible}\\, J\\}$.\n2. **Polar retraction (`metricHomotopyEquiv ω`):** Pairs the forward map $J \\mapsto g_J$ (`ω.associatedBilinForm`) with the polar complex structure `metricPolarComplexStructure g ω`, yielding a `ContinuousMap.HomotopyEquiv` to `innerProducts V`, which transfers `ContractibleSpace` via `inferInstance`.\n3. **Matrix homeomorphism (`compatibleEquivPosDefSymplectic`):** On `StdSpace ι`, identifies $\\mathcal{J}(\\mathbb{R}^{2n}, \\omega_0)$ homeomorphically with positive-definite symplectic matrices $P \\in \\operatorname{Sp}(2n)$ via $J \\mapsto -J_0 \\cdot J$ and $P \\mapsto J_0 P$."
+  }
+}

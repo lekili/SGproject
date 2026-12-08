@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+site/node_modules/
+worker/node_modules/
+site/.astro/
+site/dist/
+site/public/pagefind/
+worker/.wrangler/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local caches
+.cache/
+
+# LaTeX build artifacts
+tex/*.aux
+tex/*.log
+tex/*.out
+tex/*.toc
+tex/*.fdb_latexmk
+tex/*.fls
+tex/*.bbl
+tex/*.blg
+tex/*.bcf
+tex/*.run.xml
+tex/*.synctex.gz
+tex/*.pdf
+tex/generated-tags.tex
+build/
+
+# Generated web artifacts & compiled PDFs (rebuilt automatically in CI)
+dist-pdf/
+site/public/pdf/
+site/public/data/
+site/src/generated/
+
+# OS / Editor
+.DS_Store
+.env
+.env.local
+worker/.dev.vars

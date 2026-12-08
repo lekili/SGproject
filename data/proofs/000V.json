@@ -1,0 +1,14 @@
+{
+  "tag": "000V",
+  "label": "thm:weinstein-lagrangian",
+  "lean_key": "Geometry/Symplectic/Neighborhood/Lagrangian.lean::IsLagrangianMap.exists_symplectomorphism_cotangent",
+  "lean_sha": "33a29bdb12fcfdaf410c1ed3d78cb3b6ba1e4d66",
+  "provider": "pre-cached",
+  "model": "Lean-4-Verified-Exposition",
+  "generated_at": "2026-12-08T21:55:00Z",
+  "levels": {
+    "sketch": "Choose a compatible almost complex structure $J$ on $(M, \\omega)$. Because $L$ is Lagrangian, $J(TL)$ is orthogonal to $TL$ and identifies the normal bundle of $L$ with $T^*L$ via $v \\mapsto \\omega(v, \\cdot)$. The Riemannian exponential map gives a tubular diffeomorphism from a neighbourhood of $L \\subset T^*L$ to a neighbourhood of $L \\subset M$ whose pullback form agrees with $\\omega_{\\mathrm{can}}$ along $L$; Relative Moser finishes the proof.",
+    "standard": "Choose an $\\omega$-compatible almost complex structure $J$ on $M$ with Riemannian metric $g_J(v, w) = \\omega(v, Jw)$. Because $L$ is Lagrangian, for all $u, v \\in T_q L$ we have $g_J(u, Jv) = \\omega(u, -v) = 0$, so $J(TL) = (TL)^{\\perp}$ is the normal bundle of $L$ in $M$.\n\nThe symplectic form induces a bundle isomorphism $\\Phi : T^*L \\xrightarrow{\\sim} J(TL) = NL$ characterized by $\\omega(\\Phi(\\alpha), v) = \\alpha(v)$ for $v \\in T_q L$. Composing $\\Phi$ with the Riemannian exponential map yields a diffeomorphism $\\varphi : U' \\to V'$ from a tubular neighbourhood $U' \\subset T^*L$ of the zero section onto a neighbourhood $V' \\subset M$ of $L$, fixing $L$ pointwise.\n\nAlong the zero section $L$, the derivative of $\\varphi$ identifies vertical cotangent vectors with $J(TL)$ so that $\\varphi^*\\omega$ agrees pointwise with $\\omega_{\\mathrm{can}}$ on $T(T^*L)|_L$. Applying the Relative Moser Theorem (Tag 000U) to the pair $(\\omega_{\\mathrm{can}}, \\varphi^*\\omega)$ along the compact zero section $L$ produces an isotopy fixing $L$ that pulls $\\varphi^*\\omega$ back to $\\omega_{\\mathrm{can}}$ on a smaller neighbourhood $U \\subseteq U'$.",
+    "lean_aligned": "1. **Empty-manifold edge case & topology transfer:** Uses `f.isEmbedding.t2Space` and `secondCountableTopology` to equip $T^*L$ with the required topological instances.\n2. **Tubular model via compatible $J$:** Identifies the normal bundle of `f(L)` with `CotangentBundle J L` using a compatible complex structure and maps a zero-section neighbourhood diffeomorphically into `M` so the two symplectic forms match pointwise along `zeroSection`.\n3. **Relative Moser (`exists_diffeomorph_opens_of_eq_along`):** Corrects the tubular diffeomorphism to an exact symplectomorphism `ψ : U ≃ₘ V` pulling back `σ` to `CotangentBundle.symplecticForm J L`."
+  }
+}

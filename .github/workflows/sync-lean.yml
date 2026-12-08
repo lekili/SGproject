@@ -1,0 +1,42 @@
+name: Sync FormalCommons Lean 4 Index
+
+on:
+  schedule:
+    # Weekly Sunday sync at 04:00 UTC
+    - cron: '0 4 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-lean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout SGproject
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sync FormalCommons/symplectic-geometry index
+        run: |
+          python3 pipeline/sync_lean.py --fetch
+          python3 pipeline/build_content.py --check
+
+      - name: Open PR if Lean index updated
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/sync-lean-index
+          commit-message: 'chore: sync Lean 4 index from FormalCommons/symplectic-geometry'
+          title: 'Sync Lean 4 formalizations from FormalCommons/symplectic-geometry'
+          body: |
+            Automated sync of `data/lean-index.json` against the latest commit of
+            `FormalCommons/symplectic-geometry`.
+            - Verified linked `\lean{...}` declarations and `sorry` statuses.
+            - Refreshed the 168+ milestone catalog.
+          add-paths: |
+            data/lean-index.json

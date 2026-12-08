@@ -1,0 +1,193 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProofDrawer from '../../components/ProofDrawer';
+import type { DepChip } from '../../components/ProofDrawer';
+import GiscusComments from '../../components/GiscusComments';
+import {
+  sgContent,
+  renderBlocksHtml,
+  renderInlineNodes,
+  withBase,
+  type TagEntry,
+} from '../../lib/content';
+
+export function getStaticPaths() {
+  return Object.values(sgContent.tags).map((entry) => ({
+    params: { tag: entry.tag },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: TagEntry;
+}
+
+const { entry } = Astro.props;
+const bodyHtml = renderBlocksHtml(entry.blocks);
+const titleHtml =
+  entry.titleInline && entry.titleInline.length > 0
+    ? renderInlineNodes(entry.titleInline)
+    : entry.title;
+const handwrittenProofHtml = entry.handwrittenProof
+  ? renderBlocksHtml(entry.handwrittenProof)
+  : null;
+
+const makeChip = (t: string): DepChip | null => {
+  const e = sgContent.tags[t];
+  if (!e) return null;
+  return {
+    tag: e.tag,
+    number: e.number,
+    kindLabel: e.kindLabel,
+    title: e.title,
+    leanStatus: e.leanStatus,
+    tagUrl: withBase(e.tagUrl),
+  };
+};
+
+const usesChips = entry.uses.map(makeChip).filter((x): x is DepChip => Boolean(x));
+const usedByChips = entry.usedBy.map(makeChip).filter((x): x is DepChip => Boolean(x));
+
+const latexCitation = `\\cite[Tag ${entry.tag}]{SGproject}`;
+const bibtexSnippet = `@misc{SGproject-${entry.tag},
+  author       = {SGproject Contributors},
+  title        = {The Symplectic Geometry Project, Tag ${entry.tag}: ${entry.title || `${entry.kindLabel} ${entry.number}`}},
+  howpublished = {\\url{https://lekili.github.io/SGproject/tag/${entry.tag}}},
+  year         = {2026}
+}`;
+
+const workerUrl = import.meta.env.PUBLIC_PROOF_WORKER_URL || '';
+const giscusRepoId = import.meta.env.PUBLIC_GISCUS_REPO_ID || '';
+const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID || '';
+const editUrl = `${sgContent.meta.repoUrl}/blob/main/${entry.sourceFile}`;
+---
+
+<BaseLayout title={`Tag ${entry.tag} — ${entry.title || `${entry.kindLabel} ${entry.number}`}`}>
+  <div class="sg-container" style="max-width:920px;" data-pagefind-body>
+    <!-- Breadcrumbs -->
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.6rem;margin-bottom:1.1rem;font-size:0.84rem;color:var(--ink-muted);">
+      <div>
+        <a href={withBase('/')}>Atlas</a> /{' '}
+        <a href={withBase(`/chapters/${entry.chapterSlug}`)}>
+          {entry.chapterNumber === 0 ? 'Conventions' : `Chapter ${entry.chapterNumber}: ${entry.chapterTitle}`}
+        </a>
+        {entry.sectionTitle && <> / <span>{entry.sectionTitle}</span></>}
+      </div>
+      <div style="display:flex;gap:0.45rem;">
+        <a href={withBase(entry.url)} class="sg-btn sg-btn-sm">Read in Chapter Context →</a>
+        <a href={editUrl} target="_blank" rel="noopener noreferrer" class="sg-btn sg-btn-sm">
+          Edit Source ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Permanent Tag Card -->
+    <article class="sg-statement" data-env={entry.kind} style="margin-top:0;">
+      <header class="sg-statement-head">
+        <div class="sg-statement-heading" style="font-size:1.18rem;">
+          <span>
+            {entry.kindLabel} {entry.number}
+          </span>
+          {titleHtml && (
+            <span class="sg-statement-title">
+              (<Fragment set:html={titleHtml} />)
+            </span>
+          )}
+        </div>
+
+        <div class="sg-statement-meta">
+          {entry.leanStatus === 'proved' && (
+            <span class="sg-status-pill sg-status-proved">● Lean 4 Verified</span>
+          )}
+          {entry.leanStatus === 'sorry' && (
+            <span class="sg-status-pill sg-status-sorry">◐ Lean In Progress</span>
+          )}
+          {entry.leanStatus === 'informal' && (
+            <span class="sg-status-pill sg-status-informal">○ Informal</span>
+          )}
+          <span class="sg-tag-pill">Tag {entry.tag}</span>
+        </div>
+      </header>
+
+      {bodyHtml ? (
+        <div class="sg-statement-body" style="font-size:1.14rem;" set:html={bodyHtml} />
+      ) : (
+        <p style="color:var(--ink-muted);margin:0;">{entry.excerpt}</p>
+      )}
+
+      <ProofDrawer
+        client:load
+        tag={entry.tag}
+        label={entry.label}
+        kindLabel={entry.kindLabel}
+        number={entry.number}
+        title={entry.title}
+        statementExcerpt={entry.excerpt}
+        leanStatus={entry.leanStatus}
+        lean={entry.lean}
+        leanCommit={sgContent.meta.leanCommit}
+        cachedProof={entry.cachedProof ?? null}
+        handwrittenProofHtml={handwrittenProofHtml}
+        macros={sgContent.macros}
+        uses={usesChips}
+        usedBy={usedByChips}
+        defaultOpen={true}
+        workerUrl={workerUrl}
+      />
+    </article>
+
+    <!-- Permanent Citation Box -->
+    <section
+      style="margin-top:1.4rem;padding:1.1rem 1.25rem;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-md);font-size:0.84rem;"
+    >
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
+        <strong>Cite Tag {entry.tag} Permanently</strong>
+        <div style="display:flex;gap:0.4rem;">
+          <button
+            type="button"
+            class="sg-btn sg-btn-sm"
+            data-copy={latexCitation}
+          >
+            Copy LaTeX \cite
+          </button>
+          <button
+            type="button"
+            class="sg-btn sg-btn-sm"
+            data-copy={bibtexSnippet}
+          >
+            Copy BibTeX
+          </button>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;color:var(--ink-muted);">
+        <span>LaTeX: <code class="sg-inline-code">{latexCitation}</code></span>
+        <span>Label: <code class="sg-inline-code">{entry.label}</code></span>
+      </div>
+    </section>
+
+    <!-- Per-Tag Comments (Giscus / GitHub Discussions) -->
+    <GiscusComments
+      client:visible
+      tag={entry.tag}
+      repo={sgContent.meta.repo}
+      repoId={giscusRepoId}
+      categoryId={giscusCategoryId}
+    />
+  </div>
+
+  <script is:inline>
+    document.querySelectorAll('button[data-copy]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = btn.getAttribute('data-copy') || '';
+        const orig = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = 'Copied ✓';
+          setTimeout(() => (btn.textContent = orig), 1600);
+        } catch {
+          // ignore
+        }
+      });
+    });
+  </script>
+</BaseLayout>

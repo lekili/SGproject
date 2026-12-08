@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { sgContent } from '../lib/content';
+
+const entries = Object.values(sgContent.bibliography).sort((a, b) =>
+  (a.author || a.key).localeCompare(b.author || b.key)
+);
+---
+
+<BaseLayout title="Bibliography">
+  <div class="sg-container" style="max-width:860px;">
+    <h1 style="font-family:var(--font-serif);font-size:2.1rem;margin:0 0 0.4rem;">
+      Bibliography
+    </h1>
+    <p style="color:var(--ink-muted);margin:0 0 1.5rem;">
+      Primary textbooks and foundational papers cited across SGproject chapters.
+    </p>
+
+    <div style="display:grid;gap:0.75rem;">
+      {entries.map((b) => (
+        <article
+          id={b.key}
+          style="padding:1rem 1.2rem;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-md);scroll-margin-top:5rem;"
+        >
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.25rem;">
+            <span class="sg-tag-pill">[{b.short}]</span>
+            <code class="sg-inline-code">{b.key}</code>
+          </div>
+          <div style="font-family:var(--font-serif);font-size:1.05rem;">
+            <strong>{b.author}</strong> ({b.year}). <em>{b.title}</em>.{' '}
+            {b.journal ? `${b.journal}` : b.publisher ? `${b.publisher}` : ''}
+            {b.volume ? `, vol. ${b.volume}` : ''}
+            {b.pages ? `, pp. ${b.pages}` : ''}.
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

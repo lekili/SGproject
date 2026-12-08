@@ -1,0 +1,114 @@
+\chapter{Linear Symplectic Geometry}\label{chap:linear-symplectic}
+
+Linear symplectic geometry studies the infinitesimal model of every symplectic manifold: a finite-dimensional real vector space equipped with a skew-symmetric nondegenerate bilinear form. Unlike inner-product spaces, where signature produces invariants, linear symplectic geometry admits a single local model in every even dimension---yet its automorphism group $\Sp(2n)$ exhibits striking topological and metric rigidity, culminating in linear nonsqueezing and the Maslov index~\cite{McDuffSalamon2017,RobbinSalamon1993}.
+
+\section{Symplectic Vector Spaces and Darboux Bases}\label{sec:linear-darboux}
+
+\begin{definition}[Symplectic Vector Space]\label{def:symplectic-vector-space}
+A \emph{symplectic vector space} $(V, \omega)$ is a finite-dimensional real vector space $V$ together with a skew-symmetric bilinear form $\omega : V \times V \to \R$ that is \emph{nondegenerate}: if $\omega(v, w) = 0$ for all $w \in V$, then $v = 0$. The \emph{standard symplectic space} $(\R^{2n}, \omega_0)$ is equipped with $\omega_0 = \sum_{j=1}^n \dd x_j \wedge \dd y_j$ as in Convention~\ref{conv:standard-model}.
+\end{definition}
+
+\begin{definition}[Symplectic Complement and Special Subspaces]\label{def:symplectic-subspaces}
+\uses{def:symplectic-vector-space}
+For any linear subspace $W \subseteq V$ of a symplectic vector space $(V, \omega)$, its \emph{symplectic complement} is
+\[
+  W^\omega = \{ v \in V \mid \omega(v, w) = 0 \text{ for all } w \in W \}.
+\]
+We say that $W$ is:
+\begin{enumerate}
+  \item \emph{isotropic} if $W \subseteq W^\omega$;
+  \item \emph{coisotropic} if $W^\omega \subseteq W$;
+  \item \emph{Lagrangian} if $W = W^\omega$;
+  \item \emph{symplectic} if $W \cap W^\omega = \{0\}$.
+\end{enumerate}
+\end{definition}
+
+\begin{intuition}
+In contrast to orthogonal complements in Euclidean geometry, a subspace can sit entirely inside its own symplectic complement! Every $1$-dimensional line is automatically isotropic because $\omega(v, v) = 0$. Lagrangian subspaces are the maximal isotropic subspaces---half the ambient dimension---and serve as the algebraic skeleton of classical mechanics (configuration spaces $q$ and momentum spaces $p$) as well as Floer theory.
+\end{intuition}
+
+\begin{theorem}[Linear Darboux Theorem]\label{thm:linear-darboux}
+\lean{LinearAlgebra/Symplectic/Darboux.lean::exists_basis_and_equivalent}
+\uses{def:symplectic-vector-space}
+Every finite-dimensional symplectic vector space $(V, \omega)$ has even dimension $2n$ and admits a \emph{Darboux basis} $(u_1, \dots, u_n, v_1, \dots, v_n)$ satisfying
+\[
+  \omega(u_j, u_k) = 0, \qquad \omega(v_j, v_k) = 0, \qquad \omega(u_j, v_k) = \delta_{jk}.
+\]
+In particular, $(V, \omega)$ is linearly symplectomorphic to $(\R^{2n}, \omega_0)$.
+\end{theorem}
+
+\begin{proposition}[Lagrangian Subspaces and Extension]\label{prop:lagrangian-extension}
+\lean{LinearAlgebra/Symplectic/Subspace.lean::isLagrangian_properties}
+\uses{def:symplectic-subspaces, thm:linear-darboux}
+Let $(V, \omega)$ be a $2n$-dimensional symplectic vector space. A subspace $L \subseteq V$ is Lagrangian if and only if $L$ is isotropic and $\dim L = n$. Moreover, every isotropic subspace $I \subseteq V$ is contained in a Lagrangian subspace, and every pair of transverse Lagrangian subspaces $L_0, L_1$ yields a splitting $V = L_0 \oplus L_1$ with $L_1 \cong L_0^*$ via $\omega$.
+\end{proposition}
+
+\begin{proposition}[Linear Symplectic Reduction]\label{prop:linear-reduction}
+\lean{LinearAlgebra/Symplectic/Reduction.lean::IsCoisotropic.existsUnique_reduction_and_isLagrangian}
+\uses{def:symplectic-subspaces, prop:lagrangian-extension}
+If $W \subseteq (V, \omega)$ is a coisotropic subspace, then $\omega$ descends uniquely to a symplectic form $\bar{\omega}$ on the quotient space $W / W^\omega$. Furthermore, for any Lagrangian subspace $L \subseteq V$, the image $(L \cap W + W^\omega)/W^\omega$ is a Lagrangian subspace of $(W / W^\omega, \bar{\omega})$.
+\end{proposition}
+
+\section{Compatible Complex Structures and the Symplectic Group}\label{sec:compatible-j}
+
+A cornerstone of symplectic topology is the ``2-out-of-3'' compatibility among symplectic forms $\omega$, complex structures $J$, and inner products $g$: fixing $\omega$, the space of compatible complex structures is nonempty and contractible, allowing us to borrow Hermitian and Riemannian methods without introducing new topological invariants.
+
+\begin{definition}[Symplectic Group and Compatible Complex Structures]\label{def:symplectic-group}
+\uses{def:symplectic-vector-space}
+The \emph{symplectic group} $\Sp(2n)$ consists of linear maps $A \in \GL(2n, \R)$ satisfying $A^*\omega_0 = \omega_0$. A linear complex structure $J \in \End(V)$ ($J^2 = -\id$) is \emph{$\omega$-compatible} if $\omega(Jv, Jw) = \omega(v, w)$ and $\omega(v, Jv) > 0$ for all $v \neq 0$. We denote the space of $\omega$-compatible complex structures by $\Jcal(V, \omega)$.
+\end{definition}
+
+\begin{theorem}[Characterizations of Compatible Complex Structures]\label{thm:compatible-tfae}
+\lean{LinearAlgebra/Symplectic/Compatible.lean::compatible_tfae}
+\uses{def:symplectic-group}
+Let $(V, \omega)$ be a symplectic vector space and $J \in \End(V)$ satisfy $J^2 = -\id$. The following are equivalent:
+\begin{enumerate}
+  \item $J$ is $\omega$-compatible;
+  \item the bilinear form $g_J(v, w) = \omega(v, Jw)$ is a symmetric positive-definite inner product on $V$;
+  \item $h_J(v, w) = \omega(v, Jw) - i\,\omega(v, w)$ is a Hermitian inner product on the complex vector space $(V, J)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Contractibility of Compatible Complex Structures]\label{thm:compatible-contractible}
+\lean{Topology/ComplexStructure/Compatible/Metric.lean::contractibleSpace_compatible_and_homotopyEquiv}
+\uses{thm:compatible-tfae}
+For any symplectic vector space $(V, \omega)$, the space $\Jcal(V, \omega)$ of $\omega$-compatible complex structures is nonempty and contractible. In fact, the polar decomposition map gives a continuous retraction from the space of inner products onto $\Jcal(V, \omega)$, exhibiting $\U(n) = \Sp(2n) \cap \mathrm{O}(2n)$ as a maximal compact subgroup and deformation retract of $\Sp(2n)$.
+\end{theorem}
+
+\section{Symplectic Ellipsoids and Affine Nonsqueezing}\label{sec:linear-nonsqueezing}
+
+Even at the linear level, symplectic transformations are far more rigid than volume-preserving ones. While $\mathrm{SL}(2n, \R)$ can stretch a ball into an arbitrarily thin needle, symplectic maps preserve a sharp $2$-dimensional shadow invariant.
+
+\begin{theorem}[Williamson Normal Form for Ellipsoids]\label{thm:williamson-ellipsoid}
+\lean{Analysis/InnerProductSpace/Symplectic/Ellipsoid/NormalForm.lean::exists_isSymplectomorphism_image_eq_stdEllipsoid}
+\uses{thm:linear-darboux, def:symplectic-group}
+Let $Q$ be a positive-definite quadratic form on $(\R^{2n}, \omega_0)$. Then there exist positive radii $r_1, \dots, r_n > 0$ and a linear symplectomorphism $\Psi \in \Sp(2n)$ mapping the ellipsoid $\{z \in \R^{2n} \mid Q(z) \le 1\}$ onto the standard symplectic ellipsoid
+\[
+  E(r_1, \dots, r_n) = \left\{ (x, y) \in \R^{2n} \;\middle|\; \sum_{j=1}^n \frac{x_j^2 + y_j^2}{r_j^2} \le 1 \right\}.
+\]
+\end{theorem}
+
+\begin{theorem}[Affine Nonsqueezing Theorem]\label{thm:affine-nonsqueezing}
+\lean{Analysis/InnerProductSpace/Symplectic/Nonsqueezing.lean::le_of_mem_symplecticGroup_of_image_closedBall_subset_stdCylinder}
+\uses{def:symplectic-group, thm:williamson-ellipsoid}
+Let $B^{2n}(r) = \{ z \in \R^{2n} \mid \norm{z} \le r \}$ be the closed Euclidean ball of radius $r \ge 0$, and let $Z^{2n}(R) = \{ (x, y) \in \R^{2n} \mid x_1^2 + y_1^2 \le R^2 \}$ be the symplectic cylinder of radius $R$ over the first $(x_1, y_1)$-plane. If $A \in \Sp(2n)$ and $z_0 \in \R^{2n}$ satisfy
+\[
+  A\bigl(B^{2n}(r)\bigr) + z_0 \subseteq Z^{2n}(R),
+\]
+then $r \le R$.
+\end{theorem}
+
+\viz[caption={Linear symplectic rigidity vs.\ volume-preserving squeezing: an element of $\mathrm{SL}(4,\R)$ can compress $B^4(r)$ into $Z^4(R)$ for $R < r$, whereas every $\Psi \in \Sp(4)$ must satisfy $r \le R$.}]{gromov-nonsqueezing}
+
+\begin{remark}[From Linear to Nonlinear Nonsqueezing]\label{rem:linear-to-nonlinear}
+\uses{thm:affine-nonsqueezing, thm:gromov-nonsqueezing}
+Theorem~\ref{thm:affine-nonsqueezing} is purely elementary (following from Cauchy--Schwarz applied to $A^T e_1$ and $A^T f_1$ using $\omega_0(A^T e_1, A^T f_1) = 1$). Remarkably, Gromov proved in 1985 that the same inequality $r \le R$ holds for \emph{arbitrary nonlinear symplectic embeddings} (Theorem~\ref{thm:gromov-nonsqueezing}), using pseudoholomorphic curves!
+\end{remark}
+
+\section{The Lagrangian Grassmannian and Maslov Index}\label{sec:maslov-index}
+
+\begin{theorem}[Maslov Index for Loops of Lagrangian Subspaces]\label{thm:maslov-loop}
+\lean{LinearAlgebra/Symplectic/Lagrangian/Maslov/Loop.lean::isLagrangianMaslovIndex_iff_and_maslovIndex_halfTurnLoop}
+\uses{prop:lagrangian-extension, thm:compatible-contractible}
+The space $\Lag(n)$ of Lagrangian subspaces of $(\R^{2n}, \omega_0)$ is a smooth manifold diffeomorphic to $\U(n)/\mathrm{O}(n)$ with fundamental group $\pi_1(\Lag(n)) \cong \Z$. There exists a unique homotopy-invariant, additive, unitary-invariant winding invariant $\mu : \pi_1(\Lag(n)) \xrightarrow{\sim} \Z$ (the \emph{Maslov index}) sending the half-turn loop $t \mapsto e^{\pi i t}\R$ in $\Lag(1)$ to $1$.
+\end{theorem}

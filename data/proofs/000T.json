@@ -1,0 +1,14 @@
+{
+  "tag": "000T",
+  "label": "thm:moser-stability",
+  "lean_key": "Geometry/Symplectic/Moser/Stability.lean::exists_diffeotopy_mpullback_eq",
+  "lean_sha": "33a29bdb12fcfdaf410c1ed3d78cb3b6ba1e4d66",
+  "provider": "pre-cached",
+  "model": "Lean-4-Verified-Exposition",
+  "generated_at": "2026-12-08T21:55:00Z",
+  "levels": {
+    "sketch": "Since $[\\omega_t] = [\\omega_0]$ for all $t \\in [0,1]$, choose a smooth family of $1$-forms $\\beta_t$ with $\\mathrm{d}\\beta_t = \\omega_t - \\omega_0$. Differentiating in $t$ gives $\\dot{\\omega}_t = \\mathrm{d}\\dot{\\beta}_t$. Solve the nondegenerate pointwise linear equation $\\iota_{X_t}\\omega_t = -\\dot{\\beta}_t$ and integrate $X_t$ on the compact manifold $M$: Cartan's magic formula gives $\\frac{\\mathrm{d}}{\\mathrm{d}t}(\\psi_t^*\\omega_t) = 0$.",
+    "standard": "Since $M$ is compact, it admits a finite good cover, allowing us to lift the exactness condition $[\\omega_t - \\omega_0] = 0$ smoothly in the parameter $t \\in [0,1]$: there exists a smooth family of $1$-forms $\\beta_t \\in \\Omega^1(M)$ such that $\\mathrm{d}\\beta_t = \\omega_t - \\omega_0$.\n\nDifferentiating with respect to $t$ yields $\\frac{\\mathrm{d}}{\\mathrm{d}t}\\omega_t = \\mathrm{d}\\sigma_t$, where $\\sigma_t = \\dot{\\beta}_t$. Because each $\\omega_t$ is nondegenerate, there is a unique smooth time-dependent vector field $X_t$ solving the Moser equation $\\iota_{X_t}\\omega_t + \\sigma_t = 0$.\n\nSince $M$ is closed, $X_t$ integrates to a global smooth isotopy $\\psi_t : M \\to M$ with $\\psi_0 = \\operatorname{id}_M$. By Cartan's magic formula and closedness of $\\omega_t$,\n$$\\frac{\\mathrm{d}}{\\mathrm{d}t}(\\psi_t^*\\omega_t) = \\psi_t^*\\bigl(\\dot{\\omega}_t + \\mathcal{L}_{X_t}\\omega_t\\bigr) = \\psi_t^*\\bigl(\\mathrm{d}\\sigma_t + \\mathrm{d}(\\iota_{X_t}\\omega_t)\\bigr) = 0.$$\nHence $\\psi_t^*\\omega_t = \\psi_0^*\\omega_0 = \\omega_0$ for all $t \\in [0,1]$.",
+    "lean_aligned": "1. **Smooth family of primitives (`exists_isSmoothFamily_mextDerivₗ_eq`):** Uses `hasFiniteGoodCover_of_compactSpace` on the closed manifold `M` to construct a smooth family of $1$-forms `β` on $[0,1] \\times M$ satisfying `d(β_t) = σ_t - σ_0` from the hypothesis `hcoh`.\n2. **Moser flow integration (`exists_diffeotopy_mpullback_eq_of_isSmoothFamily`):** Solves the time-dependent Moser vector field equation, integrates on the compact support `isCompact_univ`, and returns the `Diffeotopy I ∞ M` witness `Ψ` satisfying `(Ψ.timeSlice t)^* σ_t = σ_0`."
+  }
+}
