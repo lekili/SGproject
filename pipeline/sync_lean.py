@@ -268,6 +268,13 @@ def main() -> int:
     sorry_free = sum(1 for m in milestones if not m["has_sorry"])
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
+    out_path = DATA_DIR / "lean-index.json"
+    prev_data = (
+        json.loads(out_path.read_text(encoding="utf-8"))
+        if out_path.exists()
+        else None
+    )
+
     out = {
         "repo": "FormalCommons/symplectic-geometry",
         "repo_url": "https://github.com/FormalCommons/symplectic-geometry",
@@ -283,8 +290,52 @@ def main() -> int:
         "declarations": declarations,
         "milestones": milestones,
     }
-    out_path = DATA_DIR / "lean-index.json"
     out_path.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    # Compute diff summary against previous snapshot (for automated sync PRs & dashboard)
+    prev_sha = prev_data.get("commit", "") if prev_data else ""
+    prev_milestones = {m["key"]: m for m in prev_data.get("milestones", [])} if prev_data else {}
+    new_milestones = [m for m in milestones if m["key"] not in prev_milestones]
+    newly_proved = [
+        m
+        for m in milestones
+        if m["key"] in prev_milestones
+        and prev_milestones[m["key"]].get("has_sorry")
+        and not m["has_sorry"]
+    ]
+    prev_decls = prev_data.get("declarations", {}) if prev_data else {}
+    changed_linked = [
+        k
+        for k, v in declarations.items()
+        if k not in prev_decls or prev_decls[k].get("code") != v.get("code")
+    ]
+
+    report_lines = [
+        f"# FormalCommons Sync Report (`{sha[:10]}`)",
+        "",
+        f"- **Previous commit:** `{prev_sha[:10] if prev_sha else 'none'}`",
+        f"- **Current commit:** `{sha[:10]}` ({total_files} Lean files, {len(milestones)} milestones, {sorry_free} sorry-free)",
+        f"- **Linked SGproject declarations:** {len(declarations)}/{len(ref_keys)} resolved ({len(changed_linked)} changed)",
+        f"- **New FormalCommons milestones since last sync:** {len(new_milestones)}",
+        f"- **Milestones newly proved (sorry-free):** {len(newly_proved)}",
+    ]
+    if new_milestones:
+        report_lines.append("")
+        report_lines.append("## New Milestones Ready to Author")
+        for m in new_milestones[:40]:
+            report_lines.append(f"- **{m['title']}** — `{m['file']}:{m['line']}` (`{m['declaration']}`)")
+    if changed_linked:
+        report_lines.append("")
+        report_lines.append("## Linked Declarations Updated")
+        for k in changed_linked[:30]:
+            report_lines.append(f"- `{k}`")
+    if missing:
+        report_lines.append("")
+        report_lines.append("## Stale / Unresolved Links (Non-Fatal)")
+        for k in missing:
+            report_lines.append(f"- `{k}`")
+
+    (DATA_DIR / "sync-report.md").write_text("\n".join(report_lines) + "\n", encoding="utf-8")
 
     print(
         f"Synced FormalCommons/symplectic-geometry @ {sha[:10]}: "

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { MessageSquare, ExternalLink } from 'lucide-react';
 
 interface Props {
   tag: string;
@@ -9,12 +8,6 @@ interface Props {
   categoryId?: string;
 }
 
-/**
- * Per-tag mathematical comments backed by GitHub Discussions (Giscus).
- * GitHub Discussions natively renders $...$ and $$...$$ LaTeX math!
- * Once GitHub Discussions + the Giscus app are enabled on lekili/SGproject,
- * set PUBLIC_GISCUS_REPO_ID and PUBLIC_GISCUS_CATEGORY_ID in GitHub Pages env.
- */
 export default function GiscusComments({
   tag,
   repo = 'lekili/SGproject',
@@ -64,61 +57,41 @@ export default function GiscusComments({
   return (
     <section
       style={{
-        marginTop: '2.2rem',
-        padding: '1.35rem 1.45rem',
-        background: 'var(--bg-elevated)',
-        border: '1px solid var(--border)',
-        borderRadius: 'var(--radius-md)',
+        marginTop: '2rem',
+        paddingTop: '1.25rem',
+        borderTop: '1px solid var(--border)',
       }}
     >
       <div
         style={{
           display: 'flex',
-          alignItems: 'center',
+          alignItems: 'baseline',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '0.6rem',
-          marginBottom: '0.85rem',
+          gap: '0.5rem',
+          marginBottom: '0.75rem',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700 }}>
-          <MessageSquare size={17} style={{ color: 'var(--accent)' }} />
-          <span>Comments &amp; Errata for Tag {tag}</span>
-        </div>
-        <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-          GitHub login · Supports native <code>$...$</code> LaTeX math
+        <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 600, margin: 0 }}>
+          Comments on Tag {tag}
+        </h2>
+        <span style={{ fontSize: '0.78rem', color: 'var(--ink-faint)' }}>
+          GitHub Discussions · supports <code>$...$</code> LaTeX
         </span>
       </div>
 
       {configured ? (
         <div ref={containerRef} />
       ) : (
-        <div
-          style={{
-            padding: '1rem 1.15rem',
-            background: 'var(--bg-subtle)',
-            borderRadius: 'var(--radius-sm)',
-            border: '1px dashed var(--border-strong)',
-            fontSize: '0.88rem',
-            color: 'var(--ink-muted)',
-          }}
-        >
-          <p style={{ marginTop: 0 }}>
-            Per-tag discussions are wired for <strong>Giscus</strong> on{' '}
-            <code>{repo}</code> (mapped 1-to-1 to <code>Tag {tag}</code>). Enable GitHub
-            Discussions on the repository and set <code>PUBLIC_GISCUS_REPO_ID</code> and{' '}
-            <code>PUBLIC_GISCUS_CATEGORY_ID</code> in your GitHub Pages environment to activate
-            embedded comments here.
-          </p>
-          <a
-            href={discussionUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="sg-btn sg-btn-sm"
-          >
-            <ExternalLink size={14} /> Open discussion for Tag {tag} on GitHub
+        <p style={{ fontSize: '0.86rem', color: 'var(--ink-muted)', margin: 0 }}>
+          Enable GitHub Discussions + Giscus on <code>{repo}</code> (set{' '}
+          <code>PUBLIC_GISCUS_REPO_ID</code> and <code>PUBLIC_GISCUS_CATEGORY_ID</code>) for
+          embedded comments, or{' '}
+          <a href={discussionUrl} target="_blank" rel="noopener noreferrer">
+            post a comment for Tag {tag} on GitHub ↗
           </a>
-        </div>
+          .
+        </p>
       )}
     </section>
   );

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { BookMarked, X } from 'lucide-react';
 
 export interface RenderedConvention {
   tag: string;
@@ -43,23 +42,21 @@ export default function ConventionsDrawer({ conventions }: Props) {
     >
       <div className="sg-drawer-panel">
         <div className="sg-drawer-head">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-            <BookMarked size={18} style={{ color: 'var(--amber)' }} />
-            <div>
-              <div style={{ fontWeight: 700, fontSize: '0.98rem' }}>
-                Global Sign &amp; Notation Registry
-              </div>
-              <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
-                Aligned with McDuff–Salamon &amp; FormalCommons/symplectic-geometry
-              </div>
+          <div>
+            <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, fontSize: '1.1rem' }}>
+              Conventions &amp; Sign Registry
+            </div>
+            <div style={{ fontSize: '0.76rem', color: 'var(--ink-faint)' }}>
+              McDuff–Salamon &amp; FormalCommons/symplectic-geometry
             </div>
           </div>
           <button
-            className="sg-btn sg-btn-sm"
+            type="button"
+            className="sg-link-btn"
             onClick={() => setOpen(false)}
             aria-label="Close conventions drawer"
           >
-            <X size={15} /> Close
+            Close ✕
           </button>
         </div>
 
@@ -73,11 +70,11 @@ export default function ConventionsDrawer({ conventions }: Props) {
             >
               <div className="sg-statement-head">
                 <div className="sg-statement-heading">
-                  <span>Convention {c.number}</span>
-                  {c.title && <span className="sg-statement-title">({c.title})</span>}
+                  Convention {c.number}
+                  {c.title && <span className="sg-statement-title"> ({c.title})</span>}.
                 </div>
-                <a href={c.tagUrl} className="sg-tag-pill">
-                  Tag {c.tag}
+                <a href={c.tagUrl} className="sg-tag-link">
+                  [{c.tag}]
                 </a>
               </div>
               <div

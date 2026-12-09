@@ -1,10 +1,15 @@
-name: Sync FormalCommons Lean 4 Index
+name: Sync FormalCommons Lean 4 Library
 
 on:
   schedule:
-    # Weekly Sunday sync at 04:00 UTC
-    - cron: '0 4 * * 0'
+    # Daily sync at 04:00 UTC to track new developments in FormalCommons/symplectic-geometry
+    - cron: '0 4 * * *'
   workflow_dispatch:
+    inputs:
+      regenerate_proofs:
+        description: 'Regenerate stale cached proofs via LLM_API_KEY secret (if configured)'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -22,21 +27,42 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Sync FormalCommons/symplectic-geometry index
+      - name: Sync latest FormalCommons/symplectic-geometry
         run: |
           python3 pipeline/sync_lean.py --fetch
           python3 pipeline/build_content.py --check
 
-      - name: Open PR if Lean index updated
+      - name: Refresh cached proofs for updated Lean declarations (optional)
+        if: ${{ secrets.LLM_API_KEY != '' && (github.event_name != 'workflow_dispatch' || inputs.regenerate_proofs) }}
+        env:
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || '' }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || '' }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: |
+          python3 pipeline/generate_proofs.py
+          python3 pipeline/build_content.py --check
+
+      - name: Check for meaningful Lean updates
+        id: diff
+        run: |
+          # Only open a PR when commit SHA, declarations, milestones, or cached proofs actually changed
+          if git diff --quiet -- data/proofs/ && [ "$(git diff -- data/lean-index.json | grep -cE '^[+-]' || true)" -le 4 ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or update Sync PR with Milestone Changelog
+        if: steps.diff.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@v7
         with:
-          branch: chore/sync-lean-index
-          commit-message: 'chore: sync Lean 4 index from FormalCommons/symplectic-geometry'
-          title: 'Sync Lean 4 formalizations from FormalCommons/symplectic-geometry'
-          body: |
-            Automated sync of `data/lean-index.json` against the latest commit of
-            `FormalCommons/symplectic-geometry`.
-            - Verified linked `\lean{...}` declarations and `sorry` statuses.
-            - Refreshed the 168+ milestone catalog.
+          branch: chore/sync-formalcommons
+          delete-branch: true
+          commit-message: 'chore: sync Lean 4 library from FormalCommons/symplectic-geometry'
+          title: 'Sync Lean 4 developments from FormalCommons/symplectic-geometry'
+          body-path: data/sync-report.md
           add-paths: |
             data/lean-index.json
+            data/sync-report.md
+            data/proofs/

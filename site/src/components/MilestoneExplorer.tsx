@@ -127,8 +127,8 @@ export default function MilestoneExplorer({ milestones, tagBaseUrl }: Props) {
                   </a>
                 </td>
                 <td>
-                  <span className={`sg-status-pill ${m.has_sorry ? 'sg-status-sorry' : 'sg-status-proved'}`}>
-                    {m.has_sorry ? 'Has sorry' : 'Sorry-free ✓'}
+                  <span className={`sg-status-dot ${m.has_sorry ? 'sg-status-sorry' : 'sg-status-proved'}`}>
+                    {m.has_sorry ? 'Has sorry' : 'Sorry-free'}
                   </span>
                 </td>
               </tr>

@@ -3,14 +3,12 @@ import katex from 'katex';
 import {
   Sparkles,
   Code2,
-  GitBranch,
   Copy,
   Check,
   ExternalLink,
   Settings,
   RefreshCw,
   Send,
-  BookOpen,
 } from 'lucide-react';
 import type { CachedProof, LeanDecl } from '../lib/content';
 
@@ -535,41 +533,50 @@ export default function ProofDrawer({
   return (
     <div>
       {!defaultOpen && (
-        <div className="sg-statement-footer">
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', alignItems: 'center' }}>
+        <div className="sg-statement-actions">
+          <button
+            type="button"
+            className={`sg-action-link ${lean ? 'primary' : ''}`}
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+          >
+            <span>{open ? '▾' : '▸'}</span>
+            {open
+              ? 'Hide proof'
+              : lean
+                ? 'Proof (Lean 4)'
+                : handwrittenProofHtml
+                  ? 'Proof'
+                  : `Dependencies (${uses.length + usedBy.length})`}
+          </button>
+
+          {lean && (
             <button
-              className={`sg-btn sg-btn-sm ${lean ? 'sg-btn-teal' : ''}`}
-              onClick={() => setOpen((v) => !v)}
-              aria-expanded={open}
+              type="button"
+              className="sg-action-link"
+              onClick={() => {
+                setTab('lean');
+                setOpen(true);
+              }}
             >
-              {lean ? <Sparkles size={14} /> : <BookOpen size={14} />}
-              {open
-                ? 'Hide Proof & Formalization'
-                : lean
-                  ? cachedProof
-                    ? 'Generate Proof from Lean'
-                    : 'Inspect Lean 4 / Generate Proof'
-                  : handwrittenProofHtml
-                    ? 'Show Proof'
-                    : `Dependencies (${uses.length + usedBy.length})`}
+              Lean source
             </button>
-            {lean && (
-              <button
-                className="sg-btn sg-btn-sm"
-                onClick={() => {
-                  setTab('lean');
-                  setOpen(true);
-                }}
-              >
-                <Code2 size={14} /> Lean 4 Source
-              </button>
-            )}
-          </div>
-          <div style={{ fontSize: '0.76rem', color: 'var(--ink-faint)' }}>
-            {uses.length > 0 && <span>Uses {uses.length}</span>}
-            {uses.length > 0 && usedBy.length > 0 && <span> · </span>}
-            {usedBy.length > 0 && <span>Used by {usedBy.length}</span>}
-          </div>
+          )}
+
+          {(uses.length > 0 || usedBy.length > 0) && (
+            <button
+              type="button"
+              className="sg-action-link"
+              onClick={() => {
+                setTab('deps');
+                setOpen(true);
+              }}
+            >
+              {uses.length > 0 ? `Uses ${uses.length}` : ''}
+              {uses.length > 0 && usedBy.length > 0 ? ', ' : ''}
+              {usedBy.length > 0 ? `Used by ${usedBy.length}` : ''}
+            </button>
+          )}
         </div>
       )}
 
@@ -583,7 +590,7 @@ export default function ProofDrawer({
                 className={`sg-tab ${tab === 'proof' ? 'active' : ''}`}
                 onClick={() => setTab('proof')}
               >
-                <Sparkles size={14} /> Mathematical Proof
+                Proof
               </button>
               {lean && (
                 <button
@@ -592,7 +599,7 @@ export default function ProofDrawer({
                   className={`sg-tab ${tab === 'lean' ? 'active' : ''}`}
                   onClick={() => setTab('lean')}
                 >
-                  <Code2 size={14} /> Lean 4 Source
+                  Lean 4
                 </button>
               )}
               <button
@@ -601,17 +608,20 @@ export default function ProofDrawer({
                 className={`sg-tab ${tab === 'deps' ? 'active' : ''}`}
                 onClick={() => setTab('deps')}
               >
-                <GitBranch size={14} /> Dependencies ({uses.length + usedBy.length})
+                Dependencies ({uses.length + usedBy.length})
               </button>
             </div>
 
             {lean && (
               <button
-                className="sg-btn sg-btn-sm"
+                type="button"
+                className="sg-link-btn"
+                style={{ fontSize: '0.78rem' }}
                 onClick={() => setShowSettings((s) => !s)}
                 title="Configure live Proof Worker URL or BYOK API key"
               >
-                <Settings size={13} /> Live API
+                <Settings size={12} style={{ verticalAlign: '-2px', marginRight: 3 }} />
+                {showSettings ? 'Hide API' : 'API settings'}
               </button>
             )}
           </div>
@@ -980,7 +990,7 @@ export default function ProofDrawer({
                 }}
               >
                 <div>
-                  <span className={`sg-status-pill ${lean.has_sorry ? 'sg-status-sorry' : 'sg-status-proved'}`}>
+                  <span className={`sg-status-dot ${lean.has_sorry ? 'sg-status-sorry' : 'sg-status-proved'}`}>
                     {lean.has_sorry ? 'Contains sorry' : 'Verified · 0 sorry'}
                   </span>{' '}
                   <code className="sg-inline-code">

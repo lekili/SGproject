@@ -7,47 +7,29 @@ const { meta, milestones } = sgContent;
 const linkedCount = milestones.filter((m) => m.sgTag).length;
 ---
 
-<BaseLayout title="Lean 4 FormalCommons Sync" activeNav="lean">
+<BaseLayout title="Lean 4 Sync" activeNav="lean">
   <div class="sg-container">
-    <div style="margin-bottom:1.5rem;">
-      <h1 style="font-family:var(--font-serif);font-size:2.1rem;margin:0 0 0.4rem;">
-        Lean 4 Alignment Dashboard
-      </h1>
-      <p style="color:var(--ink-muted);margin:0;max-width:800px;">
-        <strong>SGproject</strong> stays aligned with{' '}
-        <a href={meta.leanRepoUrl} target="_blank" rel="noopener noreferrer">
-          {meta.leanRepo}
-        </a>{' '}
-        as an <em>optional enrichment layer</em>—never a hard build dependency. Every theorem
-        linked via <code>\lean&#123;...&#125;</code> pulls its verified Lean&nbsp;4 proof, line
-        numbers, and <code>sorry</code> status automatically.
-      </p>
+    <h1 style="font-family:var(--font-serif);font-size:1.95rem;font-weight:600;margin:0 0 0.45rem;">
+      Lean 4 Synchronization
+    </h1>
+    <p style="font-family:var(--font-serif);font-size:1.06rem;color:var(--ink-muted);margin:0 0 0.85rem;max-width:720px;">
+      Synced automatically with{' '}
+      <a href={meta.leanRepoUrl} target="_blank" rel="noopener noreferrer">
+        {meta.leanRepo}
+      </a>{' '}
+      as an optional enrichment layer. Statements without a Lean link remain first-class citizens.
+    </p>
+    <div class="sg-meta-strip" style="margin-bottom:1.6rem;padding-bottom:1rem;border-bottom:1px solid var(--border);">
+      <span>Commit <code class="sg-inline-code">{meta.leanCommit.slice(0, 10)}</code></span>
+      <span>·</span>
+      <span>{meta.stats.leanTotalFiles.toLocaleString()} Lean files</span>
+      <span>·</span>
+      <span>{milestones.length} sorry-free milestones</span>
+      <span>·</span>
+      <span>{linkedCount} linked in SGproject</span>
+      <span>·</span>
+      <span>{meta.stats.cachedProofs} pre-cached proofs</span>
     </div>
-
-    <section class="sg-stats-grid">
-      <div class="sg-stat-card">
-        <div class="sg-stat-value" style="font-size:1.2rem;">
-          <code>{meta.leanCommit.slice(0, 10)}</code>
-        </div>
-        <div class="sg-stat-label">Synced FormalCommons Commit</div>
-      </div>
-      <div class="sg-stat-card">
-        <div class="sg-stat-value">{meta.stats.leanTotalFiles.toLocaleString()}</div>
-        <div class="sg-stat-label">Lean 4 Files Scanned</div>
-      </div>
-      <div class="sg-stat-card">
-        <div class="sg-stat-value" style="color:var(--teal);">{milestones.length}</div>
-        <div class="sg-stat-label">Sorry-Free Atlas Milestones</div>
-      </div>
-      <div class="sg-stat-card">
-        <div class="sg-stat-value" style="color:var(--accent);">{linkedCount}</div>
-        <div class="sg-stat-label">Milestones Linked to SGproject Tags</div>
-      </div>
-      <div class="sg-stat-card">
-        <div class="sg-stat-value" style="color:var(--violet);">{meta.stats.cachedProofs}</div>
-        <div class="sg-stat-label">Pre-Cached Multi-Level Proofs</div>
-      </div>
-    </section>
 
     <MilestoneExplorer
       client:load

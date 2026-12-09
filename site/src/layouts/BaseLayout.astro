@@ -12,7 +12,7 @@ interface Props {
 
 const {
   title,
-  description = 'SGproject — A modern Stacks-Project-style living reference for Symplectic Geometry backed by Lean 4 proofs and interactive visualizations.',
+  description = 'SGproject — A Stacks-Project-style reference for Symplectic Geometry backed by Lean 4 formalizations and interactive visualizations.',
   activeNav = 'home',
 } = Astro.props;
 
@@ -47,37 +47,33 @@ const tagBaseUrl = withBase('/tag/');
   <body>
     <header class="sg-header">
       <div class="sg-header-inner">
-        <a href={withBase('/')} class="sg-brand">
-          <span class="sg-brand-mark">ω</span>
-          <span>
-            SGproject
-            <span class="sg-brand-sub">Symplectic Geometry Project</span>
-          </span>
-        </a>
+        <a href={withBase('/')} class="sg-brand">SGproject</a>
 
         <nav class="sg-nav" aria-label="Primary">
-          <a href={withBase('/')} class={activeNav === 'home' ? 'active' : ''}>Atlas</a>
+          <a href={withBase('/')} class={activeNav === 'home' ? 'active' : ''}>Browse</a>
           <a
             href={withBase('/chapters/linear-symplectic')}
             class={activeNav === 'chapters' ? 'active' : ''}
           >
             Chapters
           </a>
-          <a href={withBase('/graph')} class={activeNav === 'graph' ? 'active' : ''}>
-            Dependency Graph
-          </a>
+          <a href={withBase('/graph')} class={activeNav === 'graph' ? 'active' : ''}>Graph</a>
           <a
             href={withBase('/visualizations')}
             class={activeNav === 'visualizations' ? 'active' : ''}
           >
             Visualizations
           </a>
-          <a href={withBase('/lean')} class={activeNav === 'lean' ? 'active' : ''}>
-            Lean 4 Sync
-          </a>
-          <a href={withBase('/search')} class={activeNav === 'search' ? 'active' : ''}>
-            Search
-          </a>
+          <a href={withBase('/lean')} class={activeNav === 'lean' ? 'active' : ''}>Lean 4</a>
+          <a href={withBase('/search')} class={activeNav === 'search' ? 'active' : ''}>Search</a>
+          <button
+            type="button"
+            class="sg-link-btn"
+            id="sg-open-conventions-btn"
+            title="Open Global Sign & Notation Conventions"
+          >
+            Conventions
+          </button>
         </nav>
 
         <div class="sg-header-actions">
@@ -87,8 +83,8 @@ const tagBaseUrl = withBase('/tag/');
             data-tag-base={tagBaseUrl}
             aria-label="Jump to Tag"
           >
-            <span style="font-size:0.74rem;color:var(--ink-faint);font-family:var(--font-mono);">
-              TAG
+            <span style="font-size:0.72rem;color:var(--ink-faint);font-family:var(--font-mono);">
+              Tag
             </span>
             <input
               type="text"
@@ -101,19 +97,11 @@ const tagBaseUrl = withBase('/tag/');
 
           <button
             type="button"
-            class="sg-btn sg-btn-sm sg-btn-amber"
-            id="sg-open-conventions-btn"
-            title="Open Global Sign & Notation Conventions"
-          >
-            Conventions
-          </button>
-
-          <button
-            type="button"
-            class="sg-btn sg-btn-sm"
+            class="sg-link-btn"
             id="sg-theme-toggle"
             aria-label="Toggle dark mode"
             title="Toggle light/dark theme"
+            style="font-size:0.95rem;padding:0 0.2rem;"
           >
             ◐
           </button>
@@ -128,17 +116,18 @@ const tagBaseUrl = withBase('/tag/');
     <footer class="sg-footer">
       <div class="sg-footer-inner">
         <div>
-          <strong>SGproject</strong> · Living reference for Symplectic Geometry ·
+          SGproject ·{' '}
           <a href={sgContent.meta.repoUrl} target="_blank" rel="noopener noreferrer">
             github.com/{sgContent.meta.repo}
-          </a>
+          </a>{' '}
+          · <a href={withBase('/bibliography')}>Bibliography</a>
         </div>
         <div>
-          Lean 4 formalizations synced from{' '}
+          Lean 4 sync:{' '}
           <a href={sgContent.meta.leanRepoUrl} target="_blank" rel="noopener noreferrer">
             {sgContent.meta.leanRepo}
           </a>{' '}
-          (<code>{sgContent.meta.leanCommit.slice(0, 10)}</code>) ·{' '}
+          (<code>{sgContent.meta.leanCommit.slice(0, 8)}</code>) ·{' '}
           <a href={withBase('/pdf/SGproject-skeletal.pdf')}>Skeletal PDF</a> ·{' '}
           <a href={withBase('/pdf/SGproject-full.pdf')}>Full PDF</a>
         </div>
@@ -149,7 +138,6 @@ const tagBaseUrl = withBase('/tag/');
     <ConventionsDrawer client:load conventions={renderedConventions} />
 
     <script is:inline define:vars={{ hoverIndexUrl }}>
-      // Theme toggle
       document.getElementById('sg-theme-toggle')?.addEventListener('click', () => {
         const cur = document.documentElement.getAttribute('data-theme');
         const next = cur === 'dark' ? 'light' : 'dark';
@@ -157,12 +145,10 @@ const tagBaseUrl = withBase('/tag/');
         localStorage.setItem('sg-theme', next);
       });
 
-      // Open Conventions Drawer
       document.getElementById('sg-open-conventions-btn')?.addEventListener('click', () => {
         window.dispatchEvent(new CustomEvent('sg:open-conventions'));
       });
 
-      // Instant Tag Jump
       document.getElementById('sg-tag-jump-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const form = e.currentTarget;
@@ -174,7 +160,6 @@ const tagBaseUrl = withBase('/tag/');
         window.location.href = base + padded;
       });
 
-      // Hover preview popover for internal \ref links
       (function () {
         const popover = document.getElementById('sg-ref-popover');
         if (!popover) return;
@@ -190,13 +175,6 @@ const tagBaseUrl = withBase('/tag/');
           return indexPromise;
         }
 
-        function statusBadge(st) {
-          if (st === 'proved') return '<span class="sg-status-pill sg-status-proved">Lean 4 Verified</span>';
-          if (st === 'sorry') return '<span class="sg-status-pill sg-status-sorry">Lean In Progress</span>';
-          if (st === 'informal') return '<span class="sg-status-pill sg-status-informal">Informal</span>';
-          return '';
-        }
-
         document.addEventListener('mouseover', async (e) => {
           const link = e.target.closest?.('a.sg-ref');
           if (!link) return;
@@ -208,20 +186,17 @@ const tagBaseUrl = withBase('/tag/');
           if (!item) return;
 
           popover.innerHTML =
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.5rem;margin-bottom:0.3rem;">' +
             '<strong>' + item.kindLabel + ' ' + item.number + (item.title ? ' (' + item.title + ')' : '') + '</strong>' +
-            '<span class="sg-tag-pill">Tag ' + item.tag + '</span>' +
+            '<span class="sg-tag-link">[' + item.tag + ']</span>' +
             '</div>' +
-            (item.leanStatus && item.leanStatus !== 'none'
-              ? '<div style="margin-bottom:0.35rem;">' + statusBadge(item.leanStatus) + '</div>'
-              : '') +
-            '<div style="color:var(--ink-muted);line-height:1.45;font-size:0.82rem;">' +
-            (item.excerpt || 'Click to open full statement and dependencies.') +
+            '<div style="color:var(--ink-muted);line-height:1.48;font-size:0.81rem;">' +
+            (item.excerpt || 'Click to view statement and dependencies.') +
             '</div>';
 
           const rect = link.getBoundingClientRect();
-          const top = Math.min(window.innerHeight - 190, rect.bottom + 8);
-          const left = Math.max(12, Math.min(window.innerWidth - 425, rect.left));
+          const top = Math.min(window.innerHeight - 170, rect.bottom + 8);
+          const left = Math.max(12, Math.min(window.innerWidth - 405, rect.left));
           popover.style.top = Math.max(12, top) + 'px';
           popover.style.left = left + 'px';
           popover.classList.add('visible');

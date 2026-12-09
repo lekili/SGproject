@@ -4,145 +4,128 @@ import { sgContent, getChapterStats, withBase } from '../lib/content';
 
 const { stats } = sgContent.meta;
 const mainChapters = sgContent.chapters.filter((c) => !c.isConventions);
-const leanPct = stats.theorems > 0 ? Math.round((stats.proved / stats.theorems) * 100) : 0;
+const tagBaseUrl = withBase('/tag/');
 ---
 
-<BaseLayout title="Atlas" activeNav="home">
+<BaseLayout title="Browse" activeNav="home">
   <div class="sg-container">
-    <section class="sg-hero">
-      <div class="sg-hero-eyebrow">
-        <span>● SGproject · v0.1</span>
-        <span>·</span>
-        <span>Aligned with FormalCommons/symplectic-geometry @ {sgContent.meta.leanCommit.slice(0, 8)}</span>
-      </div>
+    <section class="sg-home-head">
       <h1>The Symplectic Geometry Project</h1>
-      <p class="sg-hero-lead">
-        A modern, Stacks-Project-style living reference and <em>narrated skeletal textbook</em> for
-        symplectic topology. Every chapter, definition, and theorem carries an immutable 4-character
-        tag—with proofs dynamically synthesized on demand from verified Lean&nbsp;4 formalizations
-        and accompanied by interactive 3D/2D geometric laboratories.
+      <p class="sg-home-lead">
+        An open-source, Stacks-Project-style reference and narrated skeletal textbook for symplectic
+        geometry. Every chapter, section, and statement has a permanent 4-character tag; proofs can
+        be expanded on demand from verified Lean&nbsp;4 formalizations in{' '}
+        <a href={sgContent.meta.leanRepoUrl} target="_blank" rel="noopener noreferrer">
+          FormalCommons/symplectic-geometry
+        </a>
+        .
       </p>
-      <div class="sg-hero-cta">
-        <a href={withBase('/chapters/linear-symplectic')} class="sg-btn sg-btn-primary">
-          Start Reading (Chapter 1) →
-        </a>
-        <a href={withBase('/graph')} class="sg-btn">Explore Dependency Graph</a>
-        <a href={withBase('/visualizations')} class="sg-btn sg-btn-teal">
-          Interactive 3D Visualizations
-        </a>
-        <a href={withBase('/pdf/SGproject-skeletal.pdf')} class="sg-btn" target="_blank">
-          Skeletal PDF ↓
-        </a>
-        <a href={withBase('/pdf/SGproject-full.pdf')} class="sg-btn" target="_blank">
-          Full PDF ↓
-        </a>
+
+      <div class="sg-meta-strip">
+        <span>{stats.tags} tags</span>
+        <span>·</span>
+        <span>{stats.proved} Lean 4 verified</span>
+        <span>·</span>
+        <span>{stats.informal} informal frontier</span>
+        <span>·</span>
+        <a href={withBase('/pdf/SGproject-skeletal.pdf')} target="_blank">Skeletal PDF</a>
+        <span>·</span>
+        <a href={withBase('/pdf/SGproject-full.pdf')} target="_blank">Full PDF</a>
+        <span>·</span>
+        <a href={withBase('/graph')}>Dependency graph</a>
+        <span>·</span>
+        <a href={withBase('/visualizations')}>Visualizations ({stats.visualizations})</a>
+        <span>·</span>
+        <a href={withBase('/lean')}>Lean milestones ({stats.leanTotalMilestones})</a>
       </div>
     </section>
 
-    <section class="sg-stats-grid" aria-label="Project statistics">
-      <div class="sg-stat-card">
-        <div class="sg-stat-value">{stats.tags}</div>
-        <div class="sg-stat-label">Permanent Stacks-Style Tags</div>
-      </div>
-      <div class="sg-stat-card">
-        <div class="sg-stat-value" style="color:var(--teal);">{stats.proved}</div>
-        <div class="sg-stat-label">Lean 4 Verified Results ({leanPct}% of theorems)</div>
-      </div>
-      <div class="sg-stat-card">
-        <div class="sg-stat-value" style="color:var(--violet);">{stats.informal}</div>
-        <div class="sg-stat-label">Informal / Frontier Results (Lean-optional)</div>
-      </div>
-      <div class="sg-stat-card">
-        <div class="sg-stat-value">{stats.leanTotalMilestones}</div>
-        <div class="sg-stat-label">FormalCommons Milestones Indexed</div>
-      </div>
-      <div class="sg-stat-card">
-        <div class="sg-stat-value">{stats.visualizations}</div>
-        <div class="sg-stat-label">Interactive Symplectic Labs</div>
-      </div>
-    </section>
+    <form
+      class="sg-lookup-bar"
+      id="sg-home-tag-lookup"
+      data-tag-base={tagBaseUrl}
+      aria-label="Tag lookup"
+    >
+      <label for="sg-home-tag-input" style="color:var(--ink-muted);">Look up a tag:</label>
+      <input
+        id="sg-home-tag-input"
+        type="text"
+        name="tag"
+        maxlength="4"
+        placeholder="000K"
+      />
+      <button type="submit" class="sg-btn sg-btn-sm">Go</button>
+      <span style="color:var(--ink-faint);margin-left:auto;font-size:0.8rem;">
+        Examples:
+        <a href={withBase('/tag/000K')}>000K</a> (Nonsqueezing),
+        <a href={withBase('/tag/000T')}>000T</a> (Moser),
+        <a href={withBase('/tag/000V')}>000V</a> (Weinstein),
+        <a href={withBase('/tag/001K')}>001K</a> (AGS) ·
+        <a href={withBase('/search')}>Full search →</a>
+      </span>
+    </form>
 
-    <div class="sg-section-heading">
-      <h2>Symplectic Geometry Atlas</h2>
-      <a href={withBase('/chapters/conventions')} style="font-size:0.88rem;">
-        View Global Sign Conventions →
-      </a>
-    </div>
+    <section aria-label="Table of contents">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.75rem;">
+        <h2 style="font-family:var(--font-serif);font-size:1.3rem;font-weight:600;margin:0;">
+          Table of Contents
+        </h2>
+        <a href={withBase('/chapters/conventions')} style="font-size:0.84rem;color:var(--ink-muted);">
+          Chapter 0: Conventions &amp; Sign Registry
+        </a>
+      </div>
 
-    <section class="sg-chapter-grid">
-      {mainChapters.map((ch) => {
-        const cs = getChapterStats(ch);
-        const pct = cs.statements > 0 ? Math.round((cs.proved / cs.statements) * 100) : 0;
-        const introText = sgContent.tags[ch.tag]?.excerpt || '';
-        return (
-          <a href={withBase(`/chapters/${ch.slug}`)} class="sg-chapter-card">
-            <div>
-              <div class="sg-chapter-num">
-                <span>Chapter {ch.number}</span>
-                <span class="sg-tag-pill">Tag {ch.tag}</span>
-              </div>
-              <h3>{ch.title}</h3>
-              <p class="sg-chapter-excerpt">{introText}</p>
-            </div>
-            <div>
-              <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--ink-muted);">
-                <span>
-                  {cs.proved > 0
-                    ? `${cs.proved} Lean-verified`
-                    : `${cs.informal} informal frontier`}
-                  {cs.vizCount > 0 ? ` · ${cs.vizCount} interactive viz` : ''}
-                </span>
-                <span>{cs.statements} items</span>
-              </div>
-              <div class="sg-progress-bar">
-                <div class="sg-progress-fill" style={`width:${pct}%;`} />
-              </div>
-            </div>
-          </a>
-        );
-      })}
-    </section>
-
-    <div class="sg-section-heading">
-      <h2>Featured Theorems &amp; Interactive Proofs</h2>
-      <a href={withBase('/lean')} style="font-size:0.88rem;">All 168 FormalCommons Milestones →</a>
-    </div>
-
-    <section class="sg-chapter-grid" style="margin-bottom:0;">
-      {['000K', '000T', '000V', '001C', '001K', '0028'].map((t) => {
-        const item = sgContent.tags[t];
-        if (!item) return null;
-        return (
-          <a href={withBase(item.tagUrl)} class="sg-chapter-card">
-            <div>
-              <div class="sg-chapter-num">
-                <span>
-                  {item.kindLabel} {item.number}
-                </span>
-                <span
-                  class={`sg-status-pill ${
-                    item.leanStatus === 'proved' ? 'sg-status-proved' : 'sg-status-informal'
-                  }`}
-                >
-                  {item.leanStatus === 'proved' ? '● Lean 4' : '○ Informal'}
+      <ol class="sg-toc-list">
+        {mainChapters.map((ch) => {
+          const cs = getChapterStats(ch);
+          return (
+            <li class="sg-toc-chapter">
+              <div class="sg-toc-chapter-row">
+                <a href={withBase(`/chapters/${ch.slug}`)} class="sg-toc-chapter-title">
+                  <span style="color:var(--ink-faint);font-weight:400;margin-right:0.45rem;">
+                    {ch.number}.
+                  </span>
+                  {ch.title}
+                </a>
+                <span class="sg-toc-chapter-meta">
+                  <span>
+                    {cs.proved > 0
+                      ? `${cs.proved} Lean`
+                      : `${cs.informal} informal`}
+                  </span>
+                  <a href={withBase(`/tag/${ch.tag}`)} class="sg-tag-link">
+                    [{ch.tag}]
+                  </a>
                 </span>
               </div>
-              <h3 style="font-size:1.12rem;">{item.title}</h3>
-              <p class="sg-chapter-excerpt">{item.excerpt}</p>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--ink-faint);">
-              <span class="sg-tag-pill">Tag {item.tag}</span>
-              <span>
-                {item.cachedProof
-                  ? 'Instant Lean Proof + Live API →'
-                  : item.handwrittenProof
-                    ? 'Author Proof + Dependencies →'
-                    : 'Open Tag Page →'}
-              </span>
-            </div>
-          </a>
-        );
-      })}
+
+              {ch.sections.length > 0 && (
+                <ul class="sg-toc-sections">
+                  {ch.sections.map((sec) => (
+                    <li>
+                      <a href={withBase(`/chapters/${ch.slug}#tag-${sec.tag}`)}>
+                        {sec.number} {sec.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </section>
   </div>
+
+  <script is:inline>
+    document.getElementById('sg-home-tag-lookup')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const input = form.querySelector('input[name="tag"]');
+      const raw = (input?.value || '').trim().toUpperCase();
+      if (!raw) return;
+      const base = form.getAttribute('data-tag-base') || '/tag/';
+      window.location.href = base + raw.padStart(4, '0');
+    });
+  </script>
 </BaseLayout>

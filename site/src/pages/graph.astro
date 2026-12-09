@@ -5,18 +5,15 @@ import { sgContent, withBase } from '../lib/content';
 ---
 
 <BaseLayout title="Dependency Graph" activeNav="graph">
-  <div class="sg-container">
-    <div style="margin-bottom:1.35rem;">
-      <h1 style="font-family:var(--font-serif);font-size:2.1rem;margin:0 0 0.35rem;">
-        Logical Dependency Graph
-      </h1>
-      <p style="color:var(--ink-muted);margin:0;max-width:760px;">
-        Interactive directed acyclic graph across all {sgContent.graph.nodes.length} definitions,
-        propositions, theorems, and conjectures ({sgContent.graph.edges.length} edges). Click any
-        node to trace its full upstream prerequisite cone and downstream consequences, color-coded
-        by Lean&nbsp;4 formalization status.
-      </p>
-    </div>
+  <div class="sg-container-wide">
+    <h1 style="font-family:var(--font-serif);font-size:1.95rem;font-weight:600;margin:0 0 0.4rem;">
+      Dependency Graph
+    </h1>
+    <p style="font-family:var(--font-serif);font-size:1.06rem;color:var(--ink-muted);margin:0 0 1.25rem;max-width:720px;">
+      {sgContent.graph.nodes.length} tagged definitions and results connected by{' '}
+      {sgContent.graph.edges.length} logical dependency edges. Click any node to trace its
+      upstream prerequisites and downstream consequences.
+    </p>
 
     <DependencyGraph
       client:load

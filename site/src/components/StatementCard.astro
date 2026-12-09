@@ -46,7 +46,12 @@ const tagEntry = sgContent.tags[statement.tag];
 const workerUrl = import.meta.env.PUBLIC_PROOF_WORKER_URL || '';
 ---
 
-<article id={`tag-${statement.tag}`} class="sg-statement" data-env={statement.env}>
+<article
+  id={`tag-${statement.tag}`}
+  class="sg-statement"
+  data-env={statement.env}
+  data-lean={statement.leanStatus}
+>
   <header class="sg-statement-head">
     <div class="sg-statement-heading">
       <span>
@@ -54,29 +59,33 @@ const workerUrl = import.meta.env.PUBLIC_PROOF_WORKER_URL || '';
       </span>
       {titleHtml && (
         <span class="sg-statement-title">
-          (<Fragment set:html={titleHtml} />)
+          {' '}(<Fragment set:html={titleHtml} />)
         </span>
-      )}
+      )}.
     </div>
 
     <div class="sg-statement-meta">
       {statement.leanStatus === 'proved' && (
-        <span class="sg-status-pill sg-status-proved" title="Verified sorry-free in FormalCommons/symplectic-geometry">
-          ● Lean 4 Verified
+        <span class="sg-status-dot sg-status-proved" title="Verified sorry-free in FormalCommons/symplectic-geometry">
+          Lean 4
         </span>
       )}
       {statement.leanStatus === 'sorry' && (
-        <span class="sg-status-pill sg-status-sorry">◐ Lean In Progress</span>
+        <span class="sg-status-dot sg-status-sorry">Lean sorry</span>
       )}
       {statement.leanStatus === 'informal' && (
-        <span class="sg-status-pill sg-status-informal">○ Informal</span>
+        <span class="sg-status-dot sg-status-informal">Informal</span>
       )}
       {statement.leanStatus === 'stale' && (
-        <span class="sg-status-pill sg-status-stale">! Stale Lean Link</span>
+        <span class="sg-status-dot sg-status-stale">Stale link</span>
       )}
 
-      <a href={withBase(`/tag/${statement.tag}`)} class="sg-tag-pill" title={`Permanent URL for Tag ${statement.tag}`}>
-        Tag {statement.tag}
+      <a
+        href={withBase(`/tag/${statement.tag}`)}
+        class="sg-tag-link"
+        title={`Permanent URL for Tag ${statement.tag}`}
+      >
+        [{statement.tag}]
       </a>
     </div>
   </header>

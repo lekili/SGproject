@@ -6,7 +6,6 @@ import {
   sgContent,
   renderBlocksHtml,
   renderInlineNodes,
-  getChapterStats,
   withBase,
   type ChapterData,
 } from '../../lib/content';
@@ -23,7 +22,6 @@ interface Props {
 }
 
 const { chapter } = Astro.props;
-const stats = getChapterStats(chapter);
 const idx = sgContent.chapters.findIndex((c) => c.slug === chapter.slug);
 const prevChapter = idx > 0 ? sgContent.chapters[idx - 1] : null;
 const nextChapter = idx < sgContent.chapters.length - 1 ? sgContent.chapters[idx + 1] : null;
@@ -32,23 +30,24 @@ const editUrl = `${sgContent.meta.repoUrl}/blob/main/${chapter.sourceFile}`;
 
 <BaseLayout title={chapter.title} activeNav="chapters">
   <div class="sg-reader-layout">
-    <!-- Left Sidebar -->
     <aside class="sg-sidebar" aria-label="Chapter navigation">
-      <div class="sg-sidebar-group">
-        <div class="sg-sidebar-title">On this page</div>
-        <ul>
-          {chapter.sections.map((sec) => (
-            <li>
-              <a href={`#tag-${sec.tag}`}>
-                {sec.number} {sec.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {chapter.sections.length > 0 && (
+        <div class="sg-sidebar-group">
+          <div class="sg-sidebar-title">Sections</div>
+          <ul>
+            {chapter.sections.map((sec) => (
+              <li>
+                <a href={`#tag-${sec.tag}`}>
+                  {sec.number} {sec.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div class="sg-sidebar-group">
-        <div class="sg-sidebar-title">All Chapters</div>
+        <div class="sg-sidebar-title">Chapters</div>
         <ul>
           {sgContent.chapters.map((ch) => (
             <li>
@@ -56,7 +55,7 @@ const editUrl = `${sgContent.meta.repoUrl}/blob/main/${chapter.sourceFile}`;
                 href={withBase(`/chapters/${ch.slug}`)}
                 class={ch.slug === chapter.slug ? 'active' : ''}
               >
-                {ch.isConventions ? '0 · Conventions' : `${ch.number} · ${ch.title}`}
+                {ch.isConventions ? '0. Conventions' : `${ch.number}. ${ch.title}`}
               </a>
             </li>
           ))}
@@ -64,47 +63,32 @@ const editUrl = `${sgContent.meta.repoUrl}/blob/main/${chapter.sourceFile}`;
       </div>
 
       <div class="sg-sidebar-group">
-        <div class="sg-sidebar-title">Editions &amp; Source</div>
-        <div style="display:flex;flex-direction:column;gap:0.4rem;">
-          <a href={withBase('/pdf/SGproject-skeletal.pdf')} class="sg-btn sg-btn-sm" target="_blank">
-            Skeletal PDF ↓
-          </a>
-          <a href={withBase('/pdf/SGproject-full.pdf')} class="sg-btn sg-btn-sm" target="_blank">
-            Full PDF ↓
-          </a>
-          <a href={editUrl} class="sg-btn sg-btn-sm" target="_blank" rel="noopener noreferrer">
-            Edit LaTeX on GitHub ↗
-          </a>
-        </div>
+        <div class="sg-sidebar-title">Links</div>
+        <ul>
+          <li>
+            <a href={withBase('/pdf/SGproject-skeletal.pdf')} target="_blank">Skeletal PDF</a>
+          </li>
+          <li>
+            <a href={withBase('/pdf/SGproject-full.pdf')} target="_blank">Full PDF</a>
+          </li>
+          <li>
+            <a href={editUrl} target="_blank" rel="noopener noreferrer">Edit LaTeX ↗</a>
+          </li>
+        </ul>
       </div>
     </aside>
 
-    <!-- Main Narrated Skeletal Article -->
     <article class="sg-article" data-pagefind-body>
       <header class="sg-article-header">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.6rem;">
-          <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;">
-            {chapter.isConventions ? 'Chapter 0 · Reference' : `Chapter ${chapter.number}`}
-          </span>
-          <div style="display:flex;gap:0.45rem;align-items:center;">
-            {stats.proved > 0 && (
-              <span class="sg-status-pill sg-status-proved">
-                ● {stats.proved} Lean 4 Verified
-              </span>
-            )}
-            <a href={withBase(`/tag/${chapter.tag}`)} class="sg-tag-pill">
-              Tag {chapter.tag}
-            </a>
-          </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.75rem;font-family:var(--font-sans);font-size:0.8rem;color:var(--ink-faint);">
+          <span>{chapter.isConventions ? 'Chapter 0' : `Chapter ${chapter.number}`}</span>
+          <a href={withBase(`/tag/${chapter.tag}`)} class="sg-tag-link">
+            Tag {chapter.tag}
+          </a>
         </div>
         <h1>{chapter.title}</h1>
-        <div style="font-family:var(--font-sans);font-size:0.83rem;color:var(--ink-muted);">
-          Narrated skeletal view — hover any cross-reference to preview it inline, or click{' '}
-          <strong>Generate Proof from Lean</strong> on any theorem.
-        </div>
       </header>
 
-      {/* Chapter intro blocks */}
       {chapter.intro.map((blk) => {
         if (blk.type === 'statement') {
           return <StatementCard statement={blk} />;
@@ -121,16 +105,17 @@ const editUrl = `${sgContent.meta.repoUrl}/blob/main/${chapter.sourceFile}`;
         return <Fragment set:html={renderBlocksHtml([blk])} />;
       })}
 
-      {/* Sections */}
       {chapter.sections.map((sec) => (
-        <section id={`tag-${sec.tag}`} style="scroll-margin-top:5rem;">
+        <section id={`tag-${sec.tag}`} style="scroll-margin-top:4.5rem;">
           <h2 class="sg-section-title">
             <span>
-              <span style="color:var(--accent);margin-right:0.35rem;">{sec.number}</span>
+              <span style="color:var(--ink-faint);font-weight:400;margin-right:0.35rem;">
+                {sec.number}
+              </span>
               <Fragment set:html={renderInlineNodes(sec.titleInline)} />
             </span>
-            <a href={withBase(`/tag/${sec.tag}`)} class="sg-tag-pill">
-              Tag {sec.tag}
+            <a href={withBase(`/tag/${sec.tag}`)} class="sg-tag-link">
+              [{sec.tag}]
             </a>
           </h2>
 
@@ -152,21 +137,20 @@ const editUrl = `${sgContent.meta.repoUrl}/blob/main/${chapter.sourceFile}`;
         </section>
       ))}
 
-      {/* Previous / Next chapter navigation */}
       <nav
-        style="margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-family:var(--font-sans);"
+        style="margin-top:3.2rem;padding-top:1.25rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-family:var(--font-sans);font-size:0.88rem;"
       >
         <div>
           {prevChapter && (
-            <a href={withBase(`/chapters/${prevChapter.slug}`)} class="sg-btn">
-              ← {prevChapter.isConventions ? 'Conventions' : `Ch ${prevChapter.number}: ${prevChapter.title}`}
+            <a href={withBase(`/chapters/${prevChapter.slug}`)}>
+              ← {prevChapter.isConventions ? 'Conventions' : `${prevChapter.number}. ${prevChapter.title}`}
             </a>
           )}
         </div>
         <div>
           {nextChapter && (
-            <a href={withBase(`/chapters/${nextChapter.slug}`)} class="sg-btn sg-btn-primary">
-              Ch {nextChapter.number}: {nextChapter.title} →
+            <a href={withBase(`/chapters/${nextChapter.slug}`)}>
+              {nextChapter.number}. {nextChapter.title} →
             </a>
           )}
         </div>

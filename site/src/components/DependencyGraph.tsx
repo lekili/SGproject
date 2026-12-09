@@ -441,7 +441,7 @@ export default function DependencyGraph({ nodes, edges, tagBaseUrl }: Props) {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
                 <span className="sg-tag-pill">Tag {selectedNode.id}</span>
                 <span
-                  className={`sg-status-pill ${
+                  className={`sg-status-dot ${
                     selectedNode.leanStatus === 'proved'
                       ? 'sg-status-proved'
                       : selectedNode.leanStatus === 'informal'

@@ -62,27 +62,41 @@ const giscusCategoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID || '';
 const editUrl = `${sgContent.meta.repoUrl}/blob/main/${entry.sourceFile}`;
 ---
 
-<BaseLayout title={`Tag ${entry.tag} — ${entry.title || `${entry.kindLabel} ${entry.number}`}`}>
-  <div class="sg-container" style="max-width:920px;" data-pagefind-body>
-    <!-- Breadcrumbs -->
-    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.6rem;margin-bottom:1.1rem;font-size:0.84rem;color:var(--ink-muted);">
+<BaseLayout title={`Tag ${entry.tag}`}>
+  <div class="sg-container" style="max-width:780px;" data-pagefind-body>
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.6rem;margin-bottom:1.25rem;font-size:0.82rem;color:var(--ink-faint);">
       <div>
-        <a href={withBase('/')}>Atlas</a> /{' '}
+        <a href={withBase('/')}>Browse</a> ›{' '}
         <a href={withBase(`/chapters/${entry.chapterSlug}`)}>
           {entry.chapterNumber === 0 ? 'Conventions' : `Chapter ${entry.chapterNumber}: ${entry.chapterTitle}`}
         </a>
-        {entry.sectionTitle && <> / <span>{entry.sectionTitle}</span></>}
+        {entry.sectionTitle && <> › <span>{entry.sectionTitle}</span></>}
       </div>
-      <div style="display:flex;gap:0.45rem;">
-        <a href={withBase(entry.url)} class="sg-btn sg-btn-sm">Read in Chapter Context →</a>
-        <a href={editUrl} target="_blank" rel="noopener noreferrer" class="sg-btn sg-btn-sm">
-          Edit Source ↗
-        </a>
+      <div style="display:flex;gap:0.85rem;">
+        <a href={withBase(entry.url)}>In context</a>
+        <a href={editUrl} target="_blank" rel="noopener noreferrer">Edit LaTeX ↗</a>
       </div>
     </div>
 
-    <!-- Main Permanent Tag Card -->
-    <article class="sg-statement" data-env={entry.kind} style="margin-top:0;">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:0.75rem;margin-bottom:0.85rem;padding-bottom:0.6rem;border-bottom:1px solid var(--border);">
+      <h1 style="font-family:var(--font-mono);font-size:1.15rem;font-weight:600;margin:0;">
+        Tag {entry.tag}
+      </h1>
+      <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.8rem;">
+        {entry.leanStatus === 'proved' && (
+          <span class="sg-status-dot sg-status-proved">Lean 4 verified</span>
+        )}
+        {entry.leanStatus === 'sorry' && (
+          <span class="sg-status-dot sg-status-sorry">Lean sorry</span>
+        )}
+        {entry.leanStatus === 'informal' && (
+          <span class="sg-status-dot sg-status-informal">Informal</span>
+        )}
+        <code class="sg-inline-code">{entry.label}</code>
+      </div>
+    </div>
+
+    <article class="sg-statement" data-env={entry.kind} data-lean={entry.leanStatus} style="margin-top:0.5rem;">
       <header class="sg-statement-head">
         <div class="sg-statement-heading" style="font-size:1.18rem;">
           <span>
@@ -90,22 +104,9 @@ const editUrl = `${sgContent.meta.repoUrl}/blob/main/${entry.sourceFile}`;
           </span>
           {titleHtml && (
             <span class="sg-statement-title">
-              (<Fragment set:html={titleHtml} />)
+              {' '}(<Fragment set:html={titleHtml} />)
             </span>
-          )}
-        </div>
-
-        <div class="sg-statement-meta">
-          {entry.leanStatus === 'proved' && (
-            <span class="sg-status-pill sg-status-proved">● Lean 4 Verified</span>
-          )}
-          {entry.leanStatus === 'sorry' && (
-            <span class="sg-status-pill sg-status-sorry">◐ Lean In Progress</span>
-          )}
-          {entry.leanStatus === 'informal' && (
-            <span class="sg-status-pill sg-status-informal">○ Informal</span>
-          )}
-          <span class="sg-tag-pill">Tag {entry.tag}</span>
+          )}.
         </div>
       </header>
 
@@ -136,36 +137,26 @@ const editUrl = `${sgContent.meta.repoUrl}/blob/main/${entry.sourceFile}`;
       />
     </article>
 
-    <!-- Permanent Citation Box -->
-    <section
-      style="margin-top:1.4rem;padding:1.1rem 1.25rem;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-md);font-size:0.84rem;"
-    >
-      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
-        <strong>Cite Tag {entry.tag} Permanently</strong>
-        <div style="display:flex;gap:0.4rem;">
-          <button
-            type="button"
-            class="sg-btn sg-btn-sm"
-            data-copy={latexCitation}
-          >
-            Copy LaTeX \cite
+    <details style="margin-top:1.6rem;padding-top:0.9rem;border-top:1px solid var(--border);font-size:0.84rem;">
+      <summary style="cursor:pointer;color:var(--ink-muted);font-weight:500;">
+        Cite Tag {entry.tag} (LaTeX &amp; BibTeX)
+      </summary>
+      <div style="margin-top:0.75rem;display:grid;gap:0.65rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+          <span>LaTeX: <code class="sg-inline-code">{latexCitation}</code></span>
+          <button type="button" class="sg-btn sg-btn-sm" data-copy={latexCitation}>
+            Copy \cite
           </button>
-          <button
-            type="button"
-            class="sg-btn sg-btn-sm"
-            data-copy={bibtexSnippet}
-          >
+        </div>
+        <div>
+          <pre class="sg-lean-code" style="font-size:0.75rem;">{bibtexSnippet}</pre>
+          <button type="button" class="sg-btn sg-btn-sm" style="margin-top:0.4rem;" data-copy={bibtexSnippet}>
             Copy BibTeX
           </button>
         </div>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;color:var(--ink-muted);">
-        <span>LaTeX: <code class="sg-inline-code">{latexCitation}</code></span>
-        <span>Label: <code class="sg-inline-code">{entry.label}</code></span>
-      </div>
-    </section>
+    </details>
 
-    <!-- Per-Tag Comments (Giscus / GitHub Discussions) -->
     <GiscusComments
       client:visible
       tag={entry.tag}
@@ -182,11 +173,9 @@ const editUrl = `${sgContent.meta.repoUrl}/blob/main/${entry.sourceFile}`;
         const orig = btn.textContent;
         try {
           await navigator.clipboard.writeText(text);
-          btn.textContent = 'Copied ✓';
-          setTimeout(() => (btn.textContent = orig), 1600);
-        } catch {
-          // ignore
-        }
+          btn.textContent = 'Copied';
+          setTimeout(() => (btn.textContent = orig), 1500);
+        } catch {}
       });
     });
   </script>

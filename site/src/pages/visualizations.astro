@@ -4,28 +4,23 @@ import VizRegistry from '../components/viz/VizRegistry';
 import { sgContent, withBase } from '../lib/content';
 ---
 
-<BaseLayout title="Interactive Visualizations" activeNav="visualizations">
-  <div class="sg-container" style="max-width:1060px;">
-    <div style="margin-bottom:1.6rem;">
-      <h1 style="font-family:var(--font-serif);font-size:2.1rem;margin:0 0 0.4rem;">
-        Interactive Symplectic Visualizations
-      </h1>
-      <p style="color:var(--ink-muted);margin:0;max-width:760px;">
-        Real-time WebGL (Three.js), symplectic integrators, and toric geometry laboratories embedded
-        directly into the chapters via <code>\viz&#123;...&#125;</code>, with automatic vector
-        diagrams generated for the Skeletal and Full PDF editions.
-      </p>
-    </div>
+<BaseLayout title="Visualizations" activeNav="visualizations">
+  <div class="sg-container">
+    <h1 style="font-family:var(--font-serif);font-size:1.95rem;font-weight:600;margin:0 0 0.4rem;">
+      Interactive Visualizations
+    </h1>
+    <p style="font-family:var(--font-serif);font-size:1.06rem;color:var(--ink-muted);margin:0 0 1.75rem;max-width:700px;">
+      Interactive 3D/2D figures embedded in chapters via <code>\viz&#123;...&#125;</code>, paired
+      with static vector snapshots in the PDF editions.
+    </p>
 
     {sgContent.visualizations.map((v) => (
-      <section style="margin-bottom:2.2rem;">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.4rem;">
-          <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--accent);">
-            {v.chapterTitle} · {v.sectionTitle}
+      <section style="margin-bottom:2.4rem;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.35rem;font-size:0.84rem;">
+          <span style="color:var(--ink-muted);">
+            {v.chapterTitle} › {v.sectionTitle}
           </span>
-          <a href={withBase(v.anchor)} style="font-size:0.84rem;">
-            Read in Chapter →
-          </a>
+          <a href={withBase(v.anchor)}>Read in chapter →</a>
         </div>
         <VizRegistry client:visible vizId={v.vizId} captionHtml={v.caption} />
       </section>
