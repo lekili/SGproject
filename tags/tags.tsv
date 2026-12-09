@@ -90,3 +90,5 @@ tag	label	kind	status
 002F	chap:morse-theory-and-floer-homology	chapter	active
 002G	sec:morse-theory-and-floer-homology	section	active
 002H	prop:capacity-invariance	proposition	active
+002I	sec:lagrangian-submanifolds	section	active
+002J	def:lagrangian-submanifold	definition	active
