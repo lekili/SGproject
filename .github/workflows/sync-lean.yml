@@ -68,5 +68,6 @@ jobs:
           body-path: data/sync-report.md
           add-paths: |
             data/lean-index.json
+            data/lean-symbols.json
             data/sync-report.md
             data/proofs/

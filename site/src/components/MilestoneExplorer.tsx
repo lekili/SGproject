@@ -5,9 +5,10 @@ import type { MilestoneEntry } from '../lib/content';
 interface Props {
   milestones: MilestoneEntry[];
   tagBaseUrl: string;
+  explorerUrl: string;
 }
 
-export default function MilestoneExplorer({ milestones, tagBaseUrl }: Props) {
+export default function MilestoneExplorer({ milestones, tagBaseUrl, explorerUrl }: Props) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'all' | 'linked' | 'unlinked'>('all');
 
@@ -108,23 +109,34 @@ export default function MilestoneExplorer({ milestones, tagBaseUrl }: Props) {
                 <td style={{ fontWeight: 600 }}>{m.title}</td>
                 <td>
                   <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }}>
-                    {m.declaration || '(section milestone)'}
+                    <a
+                      href={`${explorerUrl}?file=${encodeURIComponent(m.rel_path)}&line=${m.line}`}
+                      title="Open in SGproject Hyperlinked Lean Explorer"
+                    >
+                      {m.declaration || '(section milestone)'}
+                    </a>
                   </div>
-                  <a
-                    href={m.github_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.73rem',
-                      color: 'var(--ink-muted)',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.25rem',
-                    }}
-                  >
-                    {m.rel_path}:{m.line} <ExternalLink size={11} />
-                  </a>
+                  <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', fontSize: '0.73rem' }}>
+                    <a
+                      href={`${explorerUrl}?file=${encodeURIComponent(m.rel_path)}&line=${m.line}`}
+                      style={{ fontFamily: 'var(--font-mono)', color: 'var(--ink-muted)' }}
+                    >
+                      {m.rel_path}:{m.line}
+                    </a>
+                    <a
+                      href={m.github_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        color: 'var(--ink-faint)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.2rem',
+                      }}
+                    >
+                      GitHub <ExternalLink size={10} />
+                    </a>
+                  </div>
                 </td>
                 <td>
                   <span className={`sg-status-dot ${m.has_sorry ? 'sg-status-sorry' : 'sg-status-proved'}`}>

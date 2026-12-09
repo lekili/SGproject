@@ -9,15 +9,27 @@ const linkedCount = milestones.filter((m) => m.sgTag).length;
 
 <BaseLayout title="Lean 4 Sync" activeNav="lean">
   <div class="sg-container">
-    <h1 style="font-family:var(--font-serif);font-size:1.95rem;font-weight:600;margin:0 0 0.45rem;">
-      Lean 4 Synchronization
-    </h1>
-    <p style="font-family:var(--font-serif);font-size:1.06rem;color:var(--ink-muted);margin:0 0 0.85rem;max-width:720px;">
-      Synced automatically with{' '}
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.45rem;">
+      <h1 style="font-family:var(--font-serif);font-size:1.95rem;font-weight:600;margin:0;">
+        Lean 4 Synchronization
+      </h1>
+      <div style="display:flex;gap:1rem;font-size:0.86rem;">
+        <strong style="border-bottom:1.5px solid var(--ink);padding-bottom:2px;">
+          Milestones ({milestones.length})
+        </strong>
+        <a href={withBase('/lean/explore')}>
+          Code Explorer ({meta.stats.leanTotalFiles.toLocaleString()} files) →
+        </a>
+      </div>
+    </div>
+
+    <p style="font-family:var(--font-serif);font-size:1.06rem;color:var(--ink-muted);margin:0 0 0.85rem;max-width:740px;">
+      Synced daily with{' '}
       <a href={meta.leanRepoUrl} target="_blank" rel="noopener noreferrer">
         {meta.leanRepo}
       </a>{' '}
-      as an optional enrichment layer. Statements without a Lean link remain first-class citizens.
+      as an optional enrichment layer. Click any declaration below to inspect it in the{' '}
+      <a href={withBase('/lean/explore')}>hyperlinked Lean&nbsp;4 Code Explorer</a>.
     </p>
     <div class="sg-meta-strip" style="margin-bottom:1.6rem;padding-bottom:1rem;border-bottom:1px solid var(--border);">
       <span>Commit <code class="sg-inline-code">{meta.leanCommit.slice(0, 10)}</code></span>
@@ -35,6 +47,7 @@ const linkedCount = milestones.filter((m) => m.sgTag).length;
       client:load
       milestones={milestones}
       tagBaseUrl={withBase('/tag/')}
+      explorerUrl={withBase('/lean/explore')}
     />
   </div>
 </BaseLayout>

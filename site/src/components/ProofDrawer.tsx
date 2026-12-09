@@ -38,6 +38,7 @@ interface Props {
   usedBy: DepChip[];
   defaultOpen?: boolean;
   workerUrl?: string;
+  leanExplorerUrl?: string;
 }
 
 type ProofLevel = 'sketch' | 'standard' | 'lean_aligned' | 'handwritten';
@@ -299,6 +300,7 @@ export default function ProofDrawer({
   usedBy,
   defaultOpen = false,
   workerUrl = '',
+  leanExplorerUrl = '',
 }: Props) {
   const [open, setOpen] = useState(defaultOpen);
   const [tab, setTab] = useState<TabKey>('proof');
@@ -561,6 +563,15 @@ export default function ProofDrawer({
             >
               Lean source
             </button>
+          )}
+
+          {lean && leanExplorerUrl && (
+            <a
+              href={`${leanExplorerUrl}?file=${encodeURIComponent(lean.rel_path)}&line=${lean.start_line}`}
+              className="sg-action-link"
+            >
+              Lean explorer
+            </a>
           )}
 
           {(uses.length > 0 || usedBy.length > 0) && (
@@ -997,7 +1008,15 @@ export default function ProofDrawer({
                     {lean.file}:{lean.start_line}–{lean.end_line}
                   </code>
                 </div>
-                <div style={{ display: 'flex', gap: '0.4rem' }}>
+                <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                  {leanExplorerUrl && (
+                    <a
+                      href={`${leanExplorerUrl}?file=${encodeURIComponent(lean.rel_path)}&line=${lean.start_line}`}
+                      className="sg-btn sg-btn-sm sg-btn-teal"
+                    >
+                      Explore with hyperlinks →
+                    </a>
+                  )}
                   <button
                     className="sg-btn sg-btn-sm"
                     onClick={() => {

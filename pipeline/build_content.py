@@ -21,6 +21,7 @@ CHAPTERS_DIR = TEX_DIR / "chapters"
 TAGS_FILE = ROOT / "tags" / "tags.tsv"
 DATA_DIR = ROOT / "data"
 LEAN_INDEX_FILE = DATA_DIR / "lean-index.json"
+LEAN_SYMBOLS_FILE = DATA_DIR / "lean-symbols.json"
 PROOFS_DIR = DATA_DIR / "proofs"
 GENERATED_TAGS_TEX = TEX_DIR / "generated-tags.tex"
 GENERATED_CHAPTERS_TEX = TEX_DIR / "generated-chapters.tex"
@@ -1093,6 +1094,26 @@ def main() -> int:
     (public_data_dir / "hover-index.json").write_text(
         json.dumps(hover_index, ensure_ascii=False), encoding="utf-8"
     )
+
+    # Publish Lean symbol index enriched with SGproject tag backlinks (if synced)
+    if LEAN_SYMBOLS_FILE.exists():
+        sym_data = json.loads(LEAN_SYMBOLS_FILE.read_text(encoding="utf-8"))
+        # Map "rel_path:line" -> {tag, title, kindLabel, number}
+        sg_backlinks: dict[str, dict[str, str]] = {}
+        for t, entry in tags_by_id.items():
+            linfo = entry.get("lean")
+            if linfo and linfo.get("rel_path") and linfo.get("start_line"):
+                bk_key = f"{linfo['rel_path']}:{linfo['start_line']}"
+                sg_backlinks[bk_key] = {
+                    "tag": t,
+                    "title": entry.get("title") or f"{entry['kindLabel']} {entry['number']}",
+                    "kindLabel": entry["kindLabel"],
+                    "number": entry["number"],
+                }
+        sym_data["sgBacklinks"] = sg_backlinks
+        (public_data_dir / "lean-symbols.json").write_text(
+            json.dumps(sym_data, separators=(",", ":"), ensure_ascii=False), encoding="utf-8"
+        )
 
     print(
         f"Built content: {payload['meta']['stats']['chapters']} chapters, "

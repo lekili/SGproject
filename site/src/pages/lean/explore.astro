@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LeanExplorer from '../../components/LeanExplorer';
+import { sgContent, withBase } from '../../lib/content';
+
+// Provide offline fallback snippets for all SGproject-linked declarations
+const fallbackSnippets: Record<string, { code: string; startLine: number }> = {};
+for (const entry of Object.values(sgContent.tags)) {
+  if (entry.lean && entry.lean.rel_path && !fallbackSnippets[entry.lean.rel_path]) {
+    fallbackSnippets[entry.lean.rel_path] = {
+      code: entry.lean.code,
+      startLine: entry.lean.start_line,
+    };
+  }
+}
+---
+
+<BaseLayout title="Lean 4 Explorer" activeNav="lean">
+  <div class="sg-container-wide">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.4rem;">
+      <h1 style="font-family:var(--font-serif);font-size:1.95rem;font-weight:600;margin:0;">
+        Lean 4 Code Explorer
+      </h1>
+      <div style="display:flex;gap:1rem;font-size:0.86rem;">
+        <a href={withBase('/lean')}>Milestones ({sgContent.milestones.length})</a>
+        <strong style="border-bottom:1.5px solid var(--ink);padding-bottom:2px;">
+          Code Explorer ({sgContent.meta.stats.leanTotalFiles.toLocaleString()} files)
+        </strong>
+      </div>
+    </div>
+
+    <p style="font-family:var(--font-serif);font-size:1.04rem;color:var(--ink-muted);margin:0 0 1.15rem;max-width:780px;">
+      Click any <code class="sg-inline-code">import</code> or identifier inside{' '}
+      <a href={sgContent.meta.leanRepoUrl} target="_blank" rel="noopener noreferrer">
+        FormalCommons/symplectic-geometry
+      </a>{' '}
+      to jump directly to its definition across all {sgContent.meta.stats.leanTotalFiles.toLocaleString()}{' '}
+      Lean files, jump to TauCeti/Mathlib4 docs, or follow inline{' '}
+      <code class="sg-inline-code">SG [Tag]</code> backlinks into the textbook.
+    </p>
+
+    <LeanExplorer
+      client:load
+      symbolsUrl={withBase('/data/lean-symbols.json')}
+      tagBaseUrl={withBase('/tag/')}
+      commit={sgContent.meta.leanCommit}
+      fallbackSnippets={fallbackSnippets}
+    />
+  </div>
+</BaseLayout>

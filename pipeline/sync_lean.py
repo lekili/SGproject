@@ -236,6 +236,51 @@ def scan_milestones(sg_root: pathlib.Path, sha: str) -> tuple[list[dict], int]:
     return milestones, len(lean_files)
 
 
+def build_symbol_index(sg_root: pathlib.Path, sha: str) -> dict:
+    """Index every Lean 4 file and top-level declaration across SymplecticGeometry/ for hyperlinked exploration."""
+    lean_files = sorted(sg_root.rglob("*.lean"))
+    files: list[str] = []
+    symbols: dict[str, list[list]] = {}
+    total_decls = 0
+
+    for fi, f in enumerate(lean_files):
+        rel = str(f.relative_to(sg_root))
+        files.append(rel)
+        text = f.read_text(encoding="utf-8")
+        ns_stack: list[str] = []
+        for ln, line in enumerate(text.splitlines(), 1):
+            nm = re.match(r"^namespace\s+([^\s]+)", line)
+            if nm:
+                ns_stack.append(nm.group(1))
+                continue
+            em = re.match(r"^end\s+([^\s]+)", line)
+            if em and ns_stack and ns_stack[-1] == em.group(1):
+                ns_stack.pop()
+                continue
+            m = DECL_RE.match(line)
+            if not m:
+                continue
+            kind, name = m.group(1), m.group(2)
+            clean_name = name.removeprefix("_root_.")
+            short = clean_name.split(".")[-1]
+            k = kind[0]  # t/l/d/s/a/i/c
+            if clean_name != short:
+                entry = [fi, ln, k, clean_name]
+            else:
+                entry = [fi, ln, k]
+            symbols.setdefault(short, []).append(entry)
+            total_decls += 1
+
+    return {
+        "repo": "FormalCommons/symplectic-geometry",
+        "commit": sha,
+        "totalFiles": len(files),
+        "totalDeclarations": total_decls,
+        "files": files,
+        "symbols": symbols,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Sync FormalCommons/symplectic-geometry index.")
     parser.add_argument("--repo", type=pathlib.Path, default=None, help="Path to local clone")
@@ -337,10 +382,16 @@ def main() -> int:
 
     (DATA_DIR / "sync-report.md").write_text("\n".join(report_lines) + "\n", encoding="utf-8")
 
+    # Write compact symbol index across all Lean files for the web Lean Explorer
+    sym_index = build_symbol_index(sg_root, sha)
+    sym_path = DATA_DIR / "lean-symbols.json"
+    sym_path.write_text(json.dumps(sym_index, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+
     print(
         f"Synced FormalCommons/symplectic-geometry @ {sha[:10]}: "
         f"{len(declarations)}/{len(ref_keys)} linked declarations resolved, "
-        f"{len(milestones)} milestones ({sorry_free} sorry-free) across {total_files} Lean files."
+        f"{len(milestones)} milestones ({sorry_free} sorry-free) across {total_files} Lean files, "
+        f"{sym_index['totalDeclarations']} explorer symbols indexed ({sym_path.stat().st_size // 1024} KB)."
     )
     if missing:
         print("Warning: Unresolved \\lean references:", file=sys.stderr)
