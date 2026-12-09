@@ -29,6 +29,7 @@ tex/*.run.xml
 tex/*.synctex.gz
 tex/*.pdf
 tex/generated-tags.tex
+tex/generated-chapters.tex
 build/
 
 # Generated web artifacts & compiled PDFs (rebuilt automatically in CI)

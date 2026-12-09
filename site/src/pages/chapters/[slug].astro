@@ -74,6 +74,11 @@ const editUrl = `${sgContent.meta.repoUrl}/blob/main/${chapter.sourceFile}`;
           <li>
             <a href={editUrl} target="_blank" rel="noopener noreferrer">Edit LaTeX ↗</a>
           </li>
+          {!chapter.isConventions && (
+            <li>
+              <a href={withBase(`/contribute?chapter=${chapter.slug}`)}>+ Add section</a>
+            </li>
+          )}
         </ul>
       </div>
     </aside>
@@ -137,8 +142,19 @@ const editUrl = `${sgContent.meta.repoUrl}/blob/main/${chapter.sourceFile}`;
         </section>
       ))}
 
+      {!chapter.isConventions && (
+        <div style="margin-top:2.2rem;padding-top:1rem;border-top:1px dashed var(--border);font-family:var(--font-sans);font-size:0.84rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.6rem;">
+          <a href={withBase(`/contribute?chapter=${chapter.slug}`)}>
+            + Add a new section to Chapter {chapter.number}
+          </a>
+          <a href={withBase('/help')} style="color:var(--ink-muted);">
+            How to contribute →
+          </a>
+        </div>
+      )}
+
       <nav
-        style="margin-top:3.2rem;padding-top:1.25rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-family:var(--font-sans);font-size:0.88rem;"
+        style="margin-top:1.75rem;padding-top:1.25rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-family:var(--font-sans);font-size:0.88rem;"
       >
         <div>
           {prevChapter && (

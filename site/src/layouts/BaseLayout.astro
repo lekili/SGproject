@@ -7,7 +7,7 @@ import { sgContent, renderBlocksHtml, withBase } from '../lib/content';
 interface Props {
   title: string;
   description?: string;
-  activeNav?: 'home' | 'chapters' | 'graph' | 'visualizations' | 'lean' | 'search';
+  activeNav?: 'home' | 'chapters' | 'graph' | 'visualizations' | 'lean' | 'search' | 'contribute' | 'help';
 }
 
 const {
@@ -66,6 +66,13 @@ const tagBaseUrl = withBase('/tag/');
           </a>
           <a href={withBase('/lean')} class={activeNav === 'lean' ? 'active' : ''}>Lean 4</a>
           <a href={withBase('/search')} class={activeNav === 'search' ? 'active' : ''}>Search</a>
+          <a
+            href={withBase('/contribute')}
+            class={activeNav === 'contribute' ? 'active' : ''}
+          >
+            Add Topic
+          </a>
+          <a href={withBase('/help')} class={activeNav === 'help' ? 'active' : ''}>Help</a>
           <button
             type="button"
             class="sg-link-btn"

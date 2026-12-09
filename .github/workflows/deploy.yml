@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -34,8 +34,20 @@ jobs:
           cache: 'npm'
           cache-dependency-path: site/package-lock.json
 
-      - name: Validate LaTeX tags & build content JSON
-        run: python3 pipeline/build_content.py --check
+      - name: Assign permanent tags (on main) or preview tags (on PR) & build content JSON
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python3 pipeline/build_content.py --preview
+          else
+            python3 pipeline/build_content.py --assign-tags
+            if ! git diff --quiet -- tags/tags.tsv; then
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git add tags/tags.tsv
+              git commit -m "chore(tags): auto-assign permanent tags for new labels [skip ci]"
+              git push origin HEAD:main
+            fi
+          fi
 
       - name: Install TeX Live (for Skeletal & Full PDF editions)
         run: |

@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionEditor from '../components/SectionEditor';
+import { sgContent, withBase } from '../lib/content';
+
+const chapters = sgContent.chapters
+  .filter((c) => !c.isConventions)
+  .map((c) => ({
+    number: c.number,
+    slug: c.slug,
+    title: c.title,
+    sourceFile: c.sourceFile,
+  }));
+
+const existingLabels = Object.entries(sgContent.labels).map(([label, meta]) => ({
+  label,
+  tag: meta.tag,
+  kindLabel: meta.kindLabel,
+  number: meta.number,
+  title: meta.title,
+}));
+
+const milestones = sgContent.milestones.map((m) => ({
+  key: m.key,
+  title: m.title,
+  declaration: m.declaration,
+  sgTag: m.sgTag,
+}));
+---
+
+<BaseLayout title="Add a Section" activeNav="contribute">
+  <div class="sg-container-wide">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.4rem;">
+      <h1 style="font-family:var(--font-serif);font-size:1.95rem;font-weight:600;margin:0;">
+        Add a New Section or Chapter
+      </h1>
+      <a href={withBase('/help')} style="font-size:0.86rem;">
+        Newcomer’s Guide &amp; Authoring Rules →
+      </a>
+    </div>
+    <p style="font-family:var(--font-serif);font-size:1.05rem;color:var(--ink-muted);margin:0 0 1.4rem;max-width:740px;">
+      Author sections by hand right in your browser with live KaTeX preview, optional Lean&nbsp;4
+      linking, and one-click submission to GitHub. Permanent 4-character tags and PDF compilation
+      happen automatically when merged to <code>main</code>.
+    </p>
+
+    <SectionEditor
+      client:load
+      repo={sgContent.meta.repo}
+      chapters={chapters}
+      existingLabels={existingLabels}
+      milestones={milestones}
+      macros={sgContent.macros}
+    />
+  </div>
+</BaseLayout>

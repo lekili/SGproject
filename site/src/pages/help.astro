@@ -1,0 +1,271 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { sgContent, withBase } from '../lib/content';
+
+const macroList = Object.entries(sgContent.macros).slice(0, 32);
+
+const sectionTemplate = `\\section{Symplectic Capacities}\\label{sec:symplectic-capacities}
+
+Lead with a short paragraph motivating the geometric idea.
+
+\\begin{intuition}
+Optional geometric intuition callout (displayed subtly alongside the prose).
+\\end{intuition}
+
+\\begin{definition}[Gromov Width]\\label{def:gromov-width}
+\\uses{def:symplectic-manifold}
+The \\emph{Gromov width} of $(M^{2n}, \\omega)$ is
+\\[
+  c_G(M, \\omega) = \\sup\\{ \\pi r^2 \\mid B^{2n}(r) \\hookrightarrow (M, \\omega) \\}.
+\\]
+\\end{definition}
+
+\\begin{theorem}[Monotonicity]\\label{thm:gromov-width-monotone}
+\\uses{def:gromov-width}
+% Optional: add \\lean{Path/File.lean::theorem_name} if formalized in FormalCommons!
+If $(M, \\omega)$ embeds symplectically into $(N, \\tau)$, then $c_G(M, \\omega) \\le c_G(N, \\tau)$.
+\\end{theorem}`;
+
+const chapterTemplate = `\\chapter{Symplectic Embeddings}\\label{chap:symplectic-embeddings}
+
+Brief chapter overview explaining the main questions and results.
+
+\\section{Introduction}\\label{sec:embeddings-intro}
+...`;
+---
+
+<BaseLayout title="Help & Contributing" activeNav="help">
+  <div class="sg-reader-layout">
+    <aside class="sg-sidebar" aria-label="Help sections">
+      <div class="sg-sidebar-group">
+        <div class="sg-sidebar-title">Guide</div>
+        <ul>
+          <li><a href="#three-ways">1. Three Ways to Add a Topic</a></li>
+          <li><a href="#skeletal-style">2. Narrated Skeletal Format</a></li>
+          <li><a href="#tags-and-refs">3. Labels, Tags &amp; Dependencies</a></li>
+          <li><a href="#lean-optional">4. Linking Lean 4 (Optional)</a></li>
+          <li><a href="#macros-conventions">5. Macros &amp; Sign Conventions</a></li>
+          <li><a href="#visualizations">6. Interactive Figures &amp; Comments</a></li>
+          <li><a href="#local-workflow">7. Local Workflow &amp; AI Agents</a></li>
+        </ul>
+      </div>
+
+      <div class="sg-sidebar-group">
+        <div class="sg-sidebar-title">Quick Actions</div>
+        <ul>
+          <li><a href={withBase('/contribute')}>Open Section Editor →</a></li>
+          <li><a href={withBase('/lean')}>Browse 168 Lean Milestones</a></li>
+          <li><a href={withBase('/chapters/conventions')}>Read Sign Conventions</a></li>
+          <li>
+            <a
+              href={`${sgContent.meta.repoUrl}/blob/main/AGENTS.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              AGENTS.md Contract ↗
+            </a>
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+    <article class="sg-article" data-pagefind-body>
+      <header class="sg-article-header">
+        <div style="font-family:var(--font-sans);font-size:0.8rem;color:var(--ink-faint);">
+          Contributor &amp; Newcomer Guide
+        </div>
+        <h1>How to Add Topics to SGproject</h1>
+        <p style="margin:0.4rem 0 0;color:var(--ink-muted);font-size:1.05rem;">
+          Anyone—graduate students, research mathematicians, and autonomous AI agents—can add new
+          definitions, sections, or entire chapters. You do <strong>not</strong> need Lean&nbsp;4 or
+          even a local LaTeX installation to contribute.
+        </p>
+      </header>
+
+      <section id="three-ways" style="scroll-margin-top:4.5rem;">
+        <h2 class="sg-section-title">1. Three Ways to Add a Topic</h2>
+
+        <p>
+          All chapters live as plain LaTeX files in <code class="sg-inline-code">tex/chapters/</code>
+          inside{' '}
+          <a href={sgContent.meta.repoUrl} target="_blank" rel="noopener noreferrer">
+            github.com/{sgContent.meta.repo}
+          </a>
+          . Pick whichever workflow is easiest for you:
+        </p>
+
+        <ol class="sg-list">
+          <li>
+            <strong>Directly from this website (fastest, no terminal needed):</strong> Open the{' '}
+            <a href={withBase('/contribute')}><strong>Add Section</strong> studio</a> (or click{' '}
+            <em>+ Add a section to this chapter</em> at the bottom of any chapter). Compose your
+            section with live KaTeX preview, autocomplete existing tags and Lean milestones, and
+            submit either via GitHub’s web editor or directly from the page using a fine-grained
+            GitHub token.
+          </li>
+          <li>
+            <strong>Edit directly on GitHub:</strong> Click <em>Edit LaTeX ↗</em> in any chapter’s
+            sidebar to append a section, or create a new numbered file such as{' '}
+            <code class="sg-inline-code">tex/chapters/08-floer-homology.tex</code>. You do not need
+            to edit <code class="sg-inline-code">main-skeletal.tex</code> or{' '}
+            <code class="sg-inline-code">tags/tags.tsv</code>—GitHub Actions automatically includes
+            new chapters in both PDFs and assigns permanent 4-character tags upon merge to{' '}
+            <code class="sg-inline-code">main</code>.
+          </li>
+          <li>
+            <strong>Local Git / AI-agent workflow:</strong> Clone the repository, edit{' '}
+            <code class="sg-inline-code">tex/chapters/*.tex</code>, run{' '}
+            <code class="sg-inline-code">python3 pipeline/build_content.py --assign-tags</code>,
+            preview with <code class="sg-inline-code">npm run dev</code>, and open a pull request.
+          </li>
+        </ol>
+      </section>
+
+      <section id="skeletal-style" style="scroll-margin-top:4.5rem;">
+        <h2 class="sg-section-title">2. The Narrated Skeletal Format</h2>
+        <p>
+          SGproject uses a <em>narrated skeletal style</em>: lead every section with crisp geometric
+          motivation, state atomic definitions and results cleanly, and leave proofs optional.
+          Supported environments are{' '}
+          <code class="sg-inline-code">definition</code>,{' '}
+          <code class="sg-inline-code">lemma</code>,{' '}
+          <code class="sg-inline-code">proposition</code>,{' '}
+          <code class="sg-inline-code">theorem</code>,{' '}
+          <code class="sg-inline-code">corollary</code>,{' '}
+          <code class="sg-inline-code">remark</code>,{' '}
+          <code class="sg-inline-code">example</code>,{' '}
+          <code class="sg-inline-code">conjecture</code>, and{' '}
+          <code class="sg-inline-code">intuition</code>.
+        </p>
+
+        <p style="font-family:var(--font-sans);font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.35rem;">
+          Minimal template for a new section:
+        </p>
+        <pre class="sg-lean-code">{sectionTemplate}</pre>
+
+        <p style="font-family:var(--font-sans);font-size:0.84rem;color:var(--ink-muted);margin:1rem 0 0.35rem;">
+          Minimal template for a brand-new chapter (<code class="sg-inline-code">tex/chapters/08-your-topic.tex</code>):
+        </p>
+        <pre class="sg-lean-code">{chapterTemplate}</pre>
+      </section>
+
+      <section id="tags-and-refs" style="scroll-margin-top:4.5rem;">
+        <h2 class="sg-section-title">3. Labels, Permanent Tags &amp; Dependency Graph</h2>
+        <ul class="sg-list">
+          <li>
+            <strong>Every chapter, section, and numbered environment must have a unique{' '}
+            <code class="sg-inline-code">\label&#123;...&#125;</code>.</strong> Use standard
+            prefixes: <code class="sg-inline-code">chap:</code>,{' '}
+            <code class="sg-inline-code">sec:</code>, <code class="sg-inline-code">def:</code>,{' '}
+            <code class="sg-inline-code">lem:</code>, <code class="sg-inline-code">prop:</code>,{' '}
+            <code class="sg-inline-code">thm:</code>, <code class="sg-inline-code">cor:</code>,{' '}
+            <code class="sg-inline-code">rem:</code>, <code class="sg-inline-code">conj:</code>.
+          </li>
+          <li>
+            <strong>Permanent 4-character tags are automatic and immutable:</strong> Like the Stacks
+            Project, tags (<code class="sg-inline-code">0001</code>,{' '}
+            <code class="sg-inline-code">000K</code>, …) live in{' '}
+            <code class="sg-inline-code">tags/tags.tsv</code> and are never reused or deleted. When
+            your PR merges to <code class="sg-inline-code">main</code>, CI assigns new permanent
+            tags automatically and publishes stable{' '}
+            <code class="sg-inline-code">/tag/XXXX</code> URLs.
+          </li>
+          <li>
+            <strong>Building the dependency graph:</strong> Record logical prerequisites with{' '}
+            <code class="sg-inline-code">\uses&#123;label1, label2&#125;</code> inside a statement.
+            Any inline <code class="sg-inline-code">\ref&#123;label&#125;</code> is also added to
+            the <a href={withBase('/graph')}>Dependency Graph</a> and gets automatic hover previews.
+          </li>
+        </ul>
+      </section>
+
+      <section id="lean-optional" style="scroll-margin-top:4.5rem;">
+        <h2 class="sg-section-title">4. Linking Lean 4 (Completely Optional)</h2>
+        <p>
+          <strong>Unformalized mathematics is a first-class citizen here.</strong> If a theorem has
+          not been formalized yet, simply omit <code class="sg-inline-code">\lean&#123;...&#125;</code>—it
+          will appear cleanly with an <em>Informal</em> marker, and you may optionally include a
+          standard <code class="sg-inline-code">\begin&#123;proof&#125;...\end&#123;proof&#125;</code>.
+        </p>
+        <p>
+          If a formalization already exists in{' '}
+          <a href={sgContent.meta.leanRepoUrl} target="_blank" rel="noopener noreferrer">
+            FormalCommons/symplectic-geometry
+          </a>
+          , place a single line right after <code class="sg-inline-code">\label&#123;...&#125;</code>:
+        </p>
+        <pre class="sg-lean-code">{`\\lean{Geometry/Symplectic/Moser/Stability.lean::exists_diffeotopy_mpullback_eq}`}</pre>
+        <p>
+          Looking for great first topics to write up? Check the{' '}
+          <a href={withBase('/lean')}>Lean 4 Sync dashboard</a> and click{' '}
+          <strong>Ready to Author</strong>—over 120 sorry-free FormalCommons milestones are already
+          verified in Lean and waiting for narrative exposition!
+        </p>
+      </section>
+
+      <section id="macros-conventions" style="scroll-margin-top:4.5rem;">
+        <h2 class="sg-section-title">5. Shared Macros &amp; Sign Conventions</h2>
+        <p>
+          Before writing equations involving Hamiltonian vector fields, cotangent bundles, or moment
+          maps, click <strong>Conventions</strong> in the top bar (or read{' '}
+          <a href={withBase('/chapters/conventions')}>Chapter 0</a>) so signs stay consistent across
+          chapters.
+        </p>
+        <p>
+          All macros in <code class="sg-inline-code">tex/macros.tex</code> work identically in both
+          the web KaTeX renderer and the PDF builds. Common shortcuts available everywhere:
+        </p>
+        <div
+          style="display:flex;flex-wrap:wrap;gap:0.4rem 0.65rem;font-family:var(--font-mono);font-size:0.78rem;padding:0.75rem 0.9rem;background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--radius-sm);"
+        >
+          {macroList.map(([name]) => (
+            <span>{name}</span>
+          ))}
+        </div>
+      </section>
+
+      <section id="visualizations" style="scroll-margin-top:4.5rem;">
+        <h2 class="sg-section-title">6. Interactive Figures &amp; Per-Tag Comments</h2>
+        <ul class="sg-list">
+          <li>
+            <strong>Embedding interactive figures:</strong> Register a React/Three.js/Canvas
+            component in <code class="sg-inline-code">site/src/components/viz/VizRegistry.tsx</code>,
+            add a matching TikZ PDF snapshot in{' '}
+            <code class="sg-inline-code">pipeline/generate_snapshots.py</code>, and cite it anywhere
+            in LaTeX via <code class="sg-inline-code">\viz[caption=&#123;...&#125;]&#123;viz-id&#125;</code>.
+          </li>
+          <li>
+            <strong>Reporting typos or discussing proofs:</strong> Every{' '}
+            <code class="sg-inline-code">/tag/XXXX</code> page has its own comment thread backed by
+            GitHub Discussions (supporting native <code class="sg-inline-code">$...$</code> LaTeX).
+          </li>
+        </ul>
+      </section>
+
+      <section id="local-workflow" style="scroll-margin-top:4.5rem;">
+        <h2 class="sg-section-title">7. Local Verification Commands (Humans &amp; AI Agents)</h2>
+        <pre class="sg-lean-code">{`# 1. Assign permanent tags to any new \\label{...} entries
+python3 pipeline/build_content.py --assign-tags
+
+# 2. Preview locally with hot reload (http://localhost:4321)
+npm run dev
+
+# 3. Verify zero broken refs, TypeScript checks, site build, and both PDFs
+npm run check
+npm run build:site
+npm run build:pdf`}</pre>
+        <p style="font-family:var(--font-sans);font-size:0.86rem;color:var(--ink-muted);">
+          Autonomous coding agents contributing to this repository should also read{' '}
+          <a
+            href={`${sgContent.meta.repoUrl}/blob/main/AGENTS.md`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            AGENTS.md ↗
+          </a>
+          .
+        </p>
+      </section>
+    </article>
+  </div>
+</BaseLayout>

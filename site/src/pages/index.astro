@@ -37,6 +37,10 @@ const tagBaseUrl = withBase('/tag/');
         <a href={withBase('/visualizations')}>Visualizations ({stats.visualizations})</a>
         <span>·</span>
         <a href={withBase('/lean')}>Lean milestones ({stats.leanTotalMilestones})</a>
+        <span>·</span>
+        <a href={withBase('/contribute')}>Add a topic</a>
+        <span>·</span>
+        <a href={withBase('/help')}>Help for newcomers</a>
       </div>
     </section>
 
@@ -114,6 +118,11 @@ const tagBaseUrl = withBase('/tag/');
           );
         })}
       </ol>
+
+      <div style="margin-top:1.25rem;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.75rem;font-size:0.84rem;color:var(--ink-muted);">
+        <a href={withBase('/contribute?chapter=new')}>+ Propose or add a new chapter</a>
+        <a href={withBase('/help')}>New to SGproject? Read the guide on how to add topics →</a>
+      </div>
     </section>
   </div>
 
