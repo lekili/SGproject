@@ -33,15 +33,19 @@ jobs:
           python3 pipeline/build_content.py --check
 
       - name: Refresh cached proofs for updated Lean declarations (optional)
-        if: ${{ secrets.LLM_API_KEY != '' && (github.event_name != 'workflow_dispatch' || inputs.regenerate_proofs) }}
+        if: github.event_name != 'workflow_dispatch' || inputs.regenerate_proofs
         env:
           LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
           LLM_MODEL: ${{ vars.LLM_MODEL || '' }}
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL || '' }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
         run: |
-          python3 pipeline/generate_proofs.py
-          python3 pipeline/build_content.py --check
+          if [ -n "$LLM_API_KEY" ]; then
+            python3 pipeline/generate_proofs.py
+            python3 pipeline/build_content.py --check
+          else
+            echo "Skipping cached proof regeneration (LLM_API_KEY secret not set)."
+          fi
 
       - name: Check for meaningful Lean updates
         id: diff
