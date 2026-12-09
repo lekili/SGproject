@@ -87,3 +87,6 @@ tag	label	kind	status
 002C	sec:floer-homology	section	active
 002D	conj:arnold	conjecture	active
 002E	def:fukaya-category	definition	active
+002F	chap:morse-theory-and-floer-homology	chapter	active
+002G	sec:morse-theory-and-floer-homology	section	active
+002H	prop:capacity-invariance	proposition	active
