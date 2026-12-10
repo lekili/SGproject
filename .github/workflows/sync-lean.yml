@@ -2,8 +2,8 @@ name: Sync FormalCommons Lean 4 Library
 
 on:
   schedule:
-    # Daily sync at 04:00 UTC to track new developments in FormalCommons/symplectic-geometry
-    - cron: '0 4 * * *'
+    # Daily check at 04:23 UTC (off-minute avoids top-of-hour GitHub cron delays)
+    - cron: '23 4 * * *'
   workflow_dispatch:
     inputs:
       regenerate_proofs:
@@ -27,6 +27,12 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Record previously synced FormalCommons commit
+        id: before
+        run: |
+          PREV_SHA=$(python3 -c "import json; print(json.load(open('data/lean-index.json')).get('commit', ''))" 2>/dev/null || echo "")
+          echo "sha=$PREV_SHA" >> "$GITHUB_OUTPUT"
+
       - name: Sync latest FormalCommons/symplectic-geometry
         run: |
           python3 pipeline/sync_lean.py --fetch
@@ -47,14 +53,16 @@ jobs:
             echo "Skipping cached proof regeneration (LLM_API_KEY secret not set)."
           fi
 
-      - name: Check for meaningful Lean updates
+      - name: Check whether FormalCommons commit or proofs changed
         id: diff
         run: |
-          # Only open a PR when commit SHA, declarations, milestones, or cached proofs actually changed
-          if git diff --quiet -- data/proofs/ && [ "$(git diff -- data/lean-index.json | grep -cE '^[+-]' || true)" -le 4 ]; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
+          NEW_SHA=$(python3 -c "import json; print(json.load(open('data/lean-index.json')).get('commit', ''))")
+          echo "Previous commit: ${{ steps.before.outputs.sha }}"
+          echo "Current commit:  $NEW_SHA"
+          if [ "$NEW_SHA" != "${{ steps.before.outputs.sha }}" ] || ! git diff --quiet -- data/proofs/; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Open or update Sync PR with Milestone Changelog

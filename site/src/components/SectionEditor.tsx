@@ -158,22 +158,20 @@ export default function SectionEditor({
   const nextChapNum = (chapters[chapters.length - 1]?.number ?? 0) + 1;
   const [target, setTarget] = useState<string>(chapters[0]?.slug || '__new__');
   const [newChapterTitle, setNewChapterTitle] = useState('');
-  const [sectionTitle, setSectionTitle] = useState('Symplectic Capacities and Embeddings');
-  const [sectionLabel, setSectionLabel] = useState('sec:symplectic-capacities-embeddings');
+  const [sectionTitle, setSectionTitle] = useState('');
+  const [sectionLabel, setSectionLabel] = useState('');
   const [sectionLabelEdited, setSectionLabelEdited] = useState(false);
-  const [introText, setIntroText] = useState(
-    'Symplectic capacities measure the two-dimensional symplectic size of domains in $(\\R^{2n}, \\omega_0)$, interpolating between Gromov width and cylindrical capacity.'
-  );
+  const [introText, setIntroText] = useState('');
   const [intuitionText, setIntuitionText] = useState('');
   const [statements, setStatements] = useState<StatementDraft[]>([
     {
       id: 's1',
-      env: 'proposition',
-      title: 'Symplectic Invariance of Normalized Capacities',
-      label: 'prop:capacity-invariance',
-      uses: ['def:symplectic-capacity'],
+      env: 'theorem',
+      title: '',
+      label: '',
+      uses: [],
       leanKey: '',
-      body: 'Every symplectic capacity $c$ is invariant under symplectomorphisms: if $\\varphi : (M, \\omega) \\xrightarrow{\\sim} (N, \\tau)$ is a symplectomorphism, then\n\\[\n  c(M, \\omega) = c(N, \\tau).\n\\]',
+      body: '',
       proof: '',
     },
   ]);

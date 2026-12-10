@@ -92,3 +92,8 @@ tag	label	kind	status
 002H	prop:capacity-invariance	proposition	active
 002I	sec:lagrangian-submanifolds	section	active
 002J	def:lagrangian-submanifold	definition	active
+002K	sec:stein-weinstein	section	active
+002L	thm:stein-weinstein	theorem	active
+002M	thm:donaldson-weinstein-complement	theorem	active
+002N	chap:floer-homology	chapter	active
+002O	sec:floer-homology-intro	section	active

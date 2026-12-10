@@ -53,3 +53,29 @@ On closed manifolds, symplectic geometry exhibits dramatic rigidity (Gromov nons
 \uses{def:symplectic-manifold}
 Let $M$ be a smooth manifold without boundary none of whose connected components is compact, let $\alpha$ be a closed $2$-form on $M$, and let $\tau$ be any nondegenerate smooth $2$-form on $M$. Then $\tau$ is homotopic through nondegenerate $2$-forms to a symplectic form $\omega$ lying in the de Rham cohomology class $[\alpha] \in H^2_{\mathrm{dR}}(M; \R)$.
 \end{theorem}
+
+\section{Stein and Weinstein Structures}\label{sec:stein-weinstein}
+
+\begin{intuition}
+Weinstein manifolds are the symplectic counterpart of Stein complex manifolds: an exact symplectic manifold $(W, \omega = \dd\lambda)$ whose Liouville vector field $X$ ($\iota_X\omega = \lambda$) is complete and gradient-like for an exhausting generalized Morse function $f : W \to \R$. Remarkably, every Stein structure induces a Weinstein structure, every Weinstein manifold is Weinstein homotopic to one coming from a Stein manifold, and removing a high-degree Donaldson hypersurface turns any closed integral symplectic manifold into a finite-type Stein and Weinstein domain.
+\end{intuition}
+
+\begin{theorem}[Passage between Stein and Weinstein Structures]\label{thm:stein-weinstein}
+\lean{Geometry/Symplectic/Weinstein/Stein/Basic.lean::exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic}
+\uses{thm:contact-type-liouville, thm:kahler-criterion}
+Let $M$ be a smooth manifold modelled on a finite-dimensional complex vector space.
+\begin{enumerate}
+  \item Every Stein exhausting strictly plurisubharmonic function $\varphi : M \to \R$ admits a smooth perturbation $\varphi'$ with $\abs{\varphi' - \varphi} < 1$ such that $\psi = e^{\varphi'}$ is a Stein function whose induced K\"ahler form $\omega_\psi = \dd(-\dd\psi \circ i)$ and Liouville vector field $X_\psi$ define a complete Weinstein structure $(\omega_\psi, X_\psi, \psi)$.
+  \item Conversely, every Weinstein structure $(\omega, X, f)$ on $M$ is diffeomorphic to a complex manifold $N$ carrying a generalized Morse Stein function $\psi : N \to \R$ such that the pulled-back Weinstein structure is Weinstein homotopic to $(\omega_\psi, X_\psi, \psi)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Stein and Weinstein Complements of Donaldson Hypersurfaces]\label{thm:donaldson-weinstein-complement}
+\lean{Geometry/Symplectic/Weinstein/Complement/Basic.lean::exists_isSteinFunction_and_isWeinsteinDomain_compl}
+\uses{thm:donaldson-hypersurface, thm:stein-weinstein}
+Let $(M^{2n+2}, \omega)$ be a closed symplectic manifold with integral class $[\omega]$ (realized as the curvature of a prequantum circle bundle $P \to M$) and compatible almost complex structure $J$. For all sufficiently large degrees $k \gg 0$, there exists a degree-$k$ Donaldson symplectic hypersurface $Z \subset M$ such that:
+\begin{enumerate}
+  \item the complement $M \setminus Z$ is symplectomorphic to a finite-type Stein manifold $(N, \omega_\psi)$ with strictly plurisubharmonic potential $\psi < 0$ (so $-\log(-\psi)$ is an exhausting Stein function with finitely many critical points);
+  \item $M \setminus Z$ is the symplectomorphic interior of a compact Weinstein domain $(W, \omega_W, Y, f)$ whose boundary $\partial W$ is identified with the unit circle bundle of $P^{\otimes k}|_Z$, collapsing onto $Z$ via a continuous surjection $q : W \to M$.
+\end{enumerate}
+\end{theorem}
