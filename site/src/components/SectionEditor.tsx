@@ -1,11 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import katex from 'katex';
 
+export interface ExternalRefInfo {
+  tag: string;
+  title: string;
+  chapterNumber: number;
+  chapterTitle: string;
+}
+
 export interface ChapterOption {
   number: number;
   slug: string;
   title: string;
   sourceFile: string;
+  tags: string[];
+  externalRefs: ExternalRefInfo[];
 }
 
 export interface LabelOption {
@@ -156,6 +165,7 @@ export default function SectionEditor({
   macros,
 }: Props) {
   const nextChapNum = (chapters[chapters.length - 1]?.number ?? 0) + 1;
+  const [action, setAction] = useState<'add' | 'edit' | 'delete'>('add');
   const [target, setTarget] = useState<string>(chapters[0]?.slug || '__new__');
   const [newChapterTitle, setNewChapterTitle] = useState('');
   const [sectionTitle, setSectionTitle] = useState('');
@@ -178,6 +188,10 @@ export default function SectionEditor({
 
   const [mode, setMode] = useState<'guided' | 'raw'>('guided');
   const [rawLatex, setRawLatex] = useState('');
+  const [editLatex, setEditLatex] = useState('');
+  const [loadingChapter, setLoadingChapter] = useState(false);
+  const [loadChapterError, setLoadChapterError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [copied, setCopied] = useState(false);
   const [usesSearch, setUsesSearch] = useState<Record<string, string>>({});
 
@@ -190,14 +204,20 @@ export default function SectionEditor({
   const [publishResult, setPublishResult] = useState<{ url: string; message: string } | null>(null);
   const [publishError, setPublishError] = useState<string | null>(null);
 
-  // Pick up ?chapter=<slug> query param & optional saved token
+  // Pick up ?mode=add|edit|delete & ?chapter=<slug> query params + saved token
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const m = params.get('mode');
+    if (m === 'edit' || m === 'delete' || m === 'add') {
+      setAction(m);
+    }
     const ch = params.get('chapter');
-    if (ch === 'new') {
+    if (ch === 'new' && m !== 'edit' && m !== 'delete') {
       setTarget('__new__');
     } else if (ch && chapters.some((c) => c.slug === ch)) {
       setTarget(ch);
+    } else if ((m === 'edit' || m === 'delete') && chapters.length > 0) {
+      setTarget(chapters[chapters.length - 1].slug);
     }
     try {
       const saved = localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -216,8 +236,50 @@ export default function SectionEditor({
     return m;
   }, [existingLabels]);
 
-  const isNewChapter = target === '__new__';
-  const selectedChapter = chapters.find((c) => c.slug === target) || chapters[0];
+  const isNewChapter = action === 'add' && target === '__new__';
+  const selectedChapter =
+    chapters.find((c) => c.slug === target) || chapters[chapters.length - 1] || chapters[0];
+
+  // Ensure target is a real existing chapter when switching to edit or delete
+  useEffect(() => {
+    if ((action === 'edit' || action === 'delete') && target === '__new__' && chapters.length > 0) {
+      setTarget(chapters[chapters.length - 1].slug);
+    }
+    setConfirmDelete(false);
+    setPublishResult(null);
+    setPublishError(null);
+  }, [action, target, chapters]);
+
+  // Load live chapter .tex source when in Edit mode
+  useEffect(() => {
+    if (action !== 'edit' || !selectedChapter) return;
+    let cancelled = false;
+    setLoadingChapter(true);
+    setLoadChapterError(null);
+
+    const rawUrl = `https://raw.githubusercontent.com/${repo}/main/${selectedChapter.sourceFile}`;
+    fetch(rawUrl)
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.text();
+      })
+      .then((txt) => {
+        if (!cancelled) {
+          setEditLatex(txt);
+          setLoadingChapter(false);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setLoadChapterError(`Could not fetch ${selectedChapter.sourceFile} from GitHub (${err.message}).`);
+          setLoadingChapter(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [action, selectedChapter, repo]);
 
   const newChapterSlug = slugify(newChapterTitle || sectionTitle || 'new-topic') || 'new-topic';
   const targetFilePath = isNewChapter
@@ -272,16 +334,19 @@ export default function SectionEditor({
     return lines.join('\n').trim() + '\n';
   }, [isNewChapter, newChapterTitle, newChapterSlug, sectionTitle, sectionLabel, introText, intuitionText, statements]);
 
-  const activeLatex = mode === 'raw' ? rawLatex : generatedLatex;
+  const activeLatex = action === 'edit' ? editLatex : mode === 'raw' ? rawLatex : generatedLatex;
 
-  // Real-time validation checks
+  // Real-time validation checks (skip duplicate-against-self in Edit mode)
   const warnings = useMemo(() => {
+    if (action === 'delete') return [];
     const list: string[] = [];
     const seen = new Set<string>();
+    const currentChapterTagSet = new Set(selectedChapter?.tags || []);
     const labelMatches = activeLatex.matchAll(/\\label\{([^}]+)\}/g);
     for (const m of labelMatches) {
       const l = m[1].trim();
-      if (labelLookup.has(l)) {
+      const existing = labelLookup.get(l);
+      if (existing && !(action === 'edit' && currentChapterTagSet.has(existing.tag))) {
         list.push(`Label "${l}" already exists in SGproject — choose a unique label.`);
       }
       if (seen.has(l)) {
@@ -289,7 +354,7 @@ export default function SectionEditor({
       }
       seen.add(l);
     }
-    if (seen.size === 0) {
+    if (seen.size === 0 && activeLatex.trim().length > 0) {
       list.push('Add at least one \\label{...} so permanent 4-character tags can be assigned.');
     }
     const refMatches = activeLatex.matchAll(/\\ref\{([^}]+)\}/g);
@@ -300,7 +365,7 @@ export default function SectionEditor({
       }
     }
     return list;
-  }, [activeLatex, labelLookup]);
+  }, [action, activeLatex, labelLookup, selectedChapter]);
 
   const unlinkedMilestones = useMemo(
     () => milestones.filter((m) => !m.sgTag),
@@ -361,8 +426,12 @@ export default function SectionEditor({
       setPublishError('Paste a fine-grained GitHub token with Contents (and Pull Requests) access for this repository.');
       return;
     }
-    if (warnings.length > 0) {
+    if (action !== 'delete' && warnings.length > 0) {
       setPublishError('Please resolve the validation warning(s) above before publishing.');
+      return;
+    }
+    if (action === 'delete' && !confirmDelete) {
+      setPublishError(`Please tick the confirmation box to delete ${targetFilePath}.`);
       return;
     }
 
@@ -388,10 +457,20 @@ export default function SectionEditor({
 
     try {
       const apiBase = `https://api.github.com/repos/${repo}`;
-      const topicTitle = (isNewChapter ? newChapterTitle : sectionTitle).trim() || 'new topic';
-      const defaultMsg = isNewChapter
-        ? `Add chapter: ${topicTitle}`
-        : `Add section "${topicTitle}" to ${selectedChapter?.title || targetFilePath}`;
+      const topicTitle =
+        action === 'delete'
+          ? selectedChapter?.title || targetFilePath
+          : action === 'edit'
+            ? selectedChapter?.title || targetFilePath
+            : (isNewChapter ? newChapterTitle : sectionTitle).trim() || 'new topic';
+      const defaultMsg =
+        action === 'delete'
+          ? `Remove Chapter ${selectedChapter?.number ?? ''}: ${topicTitle}`
+          : action === 'edit'
+            ? `Update Chapter ${selectedChapter?.number ?? ''}: ${topicTitle}`
+            : isNewChapter
+              ? `Add chapter: ${topicTitle}`
+              : `Add section "${topicTitle}" to ${selectedChapter?.title || targetFilePath}`;
       const message = commitMsg.trim() || defaultMsg;
 
       // 1. Resolve target branch (either main directly, or create a fresh branch from main for a PR)
@@ -400,8 +479,9 @@ export default function SectionEditor({
         const refRes = await fetch(`${apiBase}/git/ref/heads/main`, { headers });
         if (!refRes.ok) throw new Error(`Could not read main branch (HTTP ${refRes.status}). Check token permissions.`);
         const refData = (await refRes.json()) as { object: { sha: string } };
-        const branchSlug = slugify(topicTitle) || 'section';
-        targetBranch = `add/${branchSlug}-${Date.now().toString(36).slice(-4)}`;
+        const prefix = action === 'delete' ? 'delete' : action === 'edit' ? 'edit' : 'add';
+        const branchSlug = slugify(topicTitle) || 'chapter';
+        targetBranch = `${prefix}/${branchSlug}-${Date.now().toString(36).slice(-4)}`;
         const createRefRes = await fetch(`${apiBase}/git/refs`, {
           method: 'POST',
           headers,
@@ -415,42 +495,85 @@ export default function SectionEditor({
         }
       }
 
-      // 2. Fetch existing file if appending to a chapter
-      let existingSha: string | undefined;
-      let finalContent = activeLatex;
-      if (!isNewChapter) {
+      let commitUrl = '';
+      let commitSha = '';
+
+      if (action === 'delete') {
+        // Fetch live sha of the chapter file and issue DELETE /contents/<path>
         const getRes = await fetch(
           `${apiBase}/contents/${targetFilePath}?ref=${encodeURIComponent(targetBranch)}`,
           { headers }
         );
         if (!getRes.ok) {
-          throw new Error(`Could not fetch ${targetFilePath} (HTTP ${getRes.status}).`);
+          throw new Error(`Could not find ${targetFilePath} on ${targetBranch} (HTTP ${getRes.status}).`);
         }
-        const fileData = (await getRes.json()) as { sha: string; content: string };
-        existingSha = fileData.sha;
-        const currentTex = fromBase64Utf8(fileData.content).trimEnd();
-        finalContent = `${currentTex}\n\n${activeLatex}`;
-      }
+        const fileData = (await getRes.json()) as { sha: string };
+        const delRes = await fetch(`${apiBase}/contents/${targetFilePath}`, {
+          method: 'DELETE',
+          headers,
+          body: JSON.stringify({
+            message,
+            sha: fileData.sha,
+            branch: targetBranch,
+          }),
+        });
+        if (!delRes.ok) {
+          const errBody = await delRes.text();
+          throw new Error(`GitHub delete failed (HTTP ${delRes.status}): ${errBody.slice(0, 220)}`);
+        }
+        const delData = (await delRes.json()) as { commit: { html_url: string; sha: string } };
+        commitUrl = delData.commit.html_url;
+        commitSha = delData.commit.sha;
+      } else {
+        // 2. Fetch existing file if appending or editing an existing chapter
+        let existingSha: string | undefined;
+        let finalContent = activeLatex;
+        if (!isNewChapter) {
+          const getRes = await fetch(
+            `${apiBase}/contents/${targetFilePath}?ref=${encodeURIComponent(targetBranch)}`,
+            { headers }
+          );
+          if (!getRes.ok) {
+            throw new Error(`Could not fetch ${targetFilePath} (HTTP ${getRes.status}).`);
+          }
+          const fileData = (await getRes.json()) as { sha: string; content: string };
+          existingSha = fileData.sha;
+          if (action === 'edit') {
+            finalContent = editLatex.endsWith('\n') ? editLatex : `${editLatex}\n`;
+          } else {
+            const currentTex = fromBase64Utf8(fileData.content).trimEnd();
+            finalContent = `${currentTex}\n\n${activeLatex}`;
+          }
+        }
 
-      // 3. Commit updated or new .tex file
-      const putRes = await fetch(`${apiBase}/contents/${targetFilePath}`, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify({
-          message,
-          content: toBase64Utf8(finalContent),
-          branch: targetBranch,
-          ...(existingSha ? { sha: existingSha } : {}),
-        }),
-      });
-      if (!putRes.ok) {
-        const errBody = await putRes.text();
-        throw new Error(`GitHub commit failed (HTTP ${putRes.status}): ${errBody.slice(0, 220)}`);
+        // 3. Commit updated or new .tex file
+        const putRes = await fetch(`${apiBase}/contents/${targetFilePath}`, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message,
+            content: toBase64Utf8(finalContent),
+            branch: targetBranch,
+            ...(existingSha ? { sha: existingSha } : {}),
+          }),
+        });
+        if (!putRes.ok) {
+          const errBody = await putRes.text();
+          throw new Error(`GitHub commit failed (HTTP ${putRes.status}): ${errBody.slice(0, 220)}`);
+        }
+        const putData = (await putRes.json()) as { commit: { html_url: string; sha: string } };
+        commitUrl = putData.commit.html_url;
+        commitSha = putData.commit.sha;
       }
-      const putData = (await putRes.json()) as { commit: { html_url: string; sha: string } };
 
       // 4. Open Pull Request if PR mode
       if (publishMode === 'pr') {
+        const prBody =
+          action === 'delete'
+            ? `Deletes \`${targetFilePath}\` via the SGproject web studio.\n\n- Permanent tags in \`tags/tags.tsv\` remain reserved per the immutable tag policy.`
+            : action === 'edit'
+              ? `Updates \`${targetFilePath}\` via the SGproject web studio.`
+              : `Authored directly via the SGproject web studio.\n\n- Target file: \`${targetFilePath}\`\n- Permanent 4-character tags will be assigned automatically upon merging to \`main\`.`;
         const prRes = await fetch(`${apiBase}/pulls`, {
           method: 'POST',
           headers,
@@ -458,7 +581,7 @@ export default function SectionEditor({
             title: message,
             head: targetBranch,
             base: 'main',
-            body: `Authored directly via the SGproject web studio.\n\n- Target file: \`${targetFilePath}\`\n- Permanent 4-character tags will be assigned automatically upon merging to \`main\`.`,
+            body: prBody,
           }),
         });
         if (!prRes.ok) {
@@ -469,12 +592,12 @@ export default function SectionEditor({
         const prData = (await prRes.json()) as { html_url: string; number: number };
         setPublishResult({
           url: prData.html_url,
-          message: `Opened Pull Request #${prData.number}! CI will preview-build your changes and assign permanent tags automatically upon merge.`,
+          message: `Opened Pull Request #${prData.number}! CI will verify the build automatically.`,
         });
       } else {
         setPublishResult({
-          url: putData.commit.html_url,
-          message: `Committed ${putData.commit.sha.slice(0, 7)} directly to main! GitHub Actions is now assigning permanent tags and rebuilding the live website + PDFs (~2 min).`,
+          url: commitUrl,
+          message: `Committed ${commitSha.slice(0, 7)} directly to main! GitHub Actions is now rebuilding the live website + PDFs (~2 min).`,
         });
       }
     } catch (err) {
@@ -485,7 +608,33 @@ export default function SectionEditor({
   }
 
   return (
-    <div style={{ display: 'grid', gap: '1.5rem' }}>
+    <div style={{ display: 'grid', gap: '1.35rem' }}>
+      {/* Top Action Tabs: Add | Edit | Delete */}
+      <div style={{ display: 'flex', gap: '1.35rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.45rem' }}>
+        <button
+          type="button"
+          className={`sg-tab ${action === 'add' ? 'active' : ''}`}
+          onClick={() => setAction('add')}
+        >
+          Add Section / Chapter
+        </button>
+        <button
+          type="button"
+          className={`sg-tab ${action === 'edit' ? 'active' : ''}`}
+          onClick={() => setAction('edit')}
+        >
+          Edit Chapter
+        </button>
+        <button
+          type="button"
+          className={`sg-tab ${action === 'delete' ? 'active' : ''}`}
+          style={action === 'delete' ? { color: 'var(--rose)', borderBottomColor: 'var(--rose)' } : undefined}
+          onClick={() => setAction('delete')}
+        >
+          Delete Chapter
+        </button>
+      </div>
+
       {/* Target & Mode Bar */}
       <div
         style={{
@@ -502,7 +651,9 @@ export default function SectionEditor({
         }}
       >
         <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <span style={{ color: 'var(--ink-muted)' }}>Add to:</span>
+          <span style={{ color: 'var(--ink-muted)' }}>
+            {action === 'add' ? 'Add to:' : action === 'edit' ? 'Edit chapter:' : 'Delete chapter:'}
+          </span>
           <select
             value={target}
             onChange={(e) => setTarget(e.target.value)}
@@ -520,33 +671,231 @@ export default function SectionEditor({
                 Chapter {c.number}: {c.title}
               </option>
             ))}
-            <option value="__new__">+ New Chapter (Chapter {nextChapNum})</option>
+            {action === 'add' && (
+              <option value="__new__">+ New Chapter (Chapter {nextChapNum})</option>
+            )}
           </select>
           <code className="sg-inline-code">{targetFilePath}</code>
         </label>
 
-        <div style={{ display: 'flex', gap: '0.35rem' }}>
-          <button
-            type="button"
-            className={`sg-btn sg-btn-sm ${mode === 'guided' ? 'sg-btn-primary' : ''}`}
-            onClick={() => setMode('guided')}
-          >
-            Guided Builder
-          </button>
-          <button
-            type="button"
-            className={`sg-btn sg-btn-sm ${mode === 'raw' ? 'sg-btn-primary' : ''}`}
-            onClick={() => {
-              if (mode === 'guided') setRawLatex(generatedLatex);
-              setMode('raw');
-            }}
-          >
-            Raw LaTeX
-          </button>
-        </div>
+        {action === 'add' && (
+          <div style={{ display: 'flex', gap: '0.35rem' }}>
+            <button
+              type="button"
+              className={`sg-btn sg-btn-sm ${mode === 'guided' ? 'sg-btn-primary' : ''}`}
+              onClick={() => setMode('guided')}
+            >
+              Guided Builder
+            </button>
+            <button
+              type="button"
+              className={`sg-btn sg-btn-sm ${mode === 'raw' ? 'sg-btn-primary' : ''}`}
+              onClick={() => {
+                if (mode === 'guided') setRawLatex(generatedLatex);
+                setMode('raw');
+              }}
+            >
+              Raw LaTeX
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Main Split Editor + Live Preview */}
+      {/* DELETE CHAPTER VIEW */}
+      {action === 'delete' && selectedChapter && (
+        <div
+          style={{
+            maxWidth: 740,
+            padding: '1.25rem 1.35rem',
+            border: '1px solid var(--border)',
+            borderLeft: '3px solid var(--rose)',
+            borderRadius: 'var(--radius-sm)',
+            background: 'var(--bg)',
+            display: 'grid',
+            gap: '1rem',
+            fontSize: '0.88rem',
+          }}
+        >
+          <div>
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.3rem', margin: '0 0 0.35rem' }}>
+              Delete Chapter {selectedChapter.number}: {selectedChapter.title}
+            </h2>
+            <div style={{ color: 'var(--ink-muted)', fontSize: '0.83rem' }}>
+              File to remove: <code className="sg-inline-code">{selectedChapter.sourceFile}</code>
+            </div>
+          </div>
+
+          {/* Cross-reference safety check */}
+          {selectedChapter.externalRefs.length === 0 ? (
+            <div
+              style={{
+                padding: '0.75rem 0.9rem',
+                background: 'var(--teal-soft)',
+                border: '1px solid var(--teal-border)',
+                borderRadius: 'var(--radius-sm)',
+                color: 'var(--teal)',
+                fontSize: '0.83rem',
+              }}
+            >
+              <strong>Safe to delete:</strong> No other chapter references labels defined in this
+              file. Its {selectedChapter.tags.length} permanent tag(s) (
+              <code>{selectedChapter.tags.join(', ')}</code>) will remain safely reserved in{' '}
+              <code>tags/tags.tsv</code>.
+            </div>
+          ) : (
+            <div
+              style={{
+                padding: '0.75rem 0.9rem',
+                background: 'var(--amber-soft)',
+                border: '1px solid var(--amber-border)',
+                borderRadius: 'var(--radius-sm)',
+                color: 'var(--amber)',
+                fontSize: '0.83rem',
+              }}
+            >
+              <strong>Warning — {selectedChapter.externalRefs.length} external reference(s) depend on this chapter:</strong>
+              <ul style={{ margin: '0.35rem 0 0 1.1rem', padding: 0 }}>
+                {selectedChapter.externalRefs.slice(0, 8).map((r) => (
+                  <li key={r.tag}>
+                    Tag <code>{r.tag}</code> ({r.title}) in Chapter {r.chapterNumber} ({r.chapterTitle})
+                  </li>
+                ))}
+              </ul>
+              Deleting this file without updating those references will cause CI’s reference check to fail.
+            </div>
+          )}
+
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 500 }}>
+            <input
+              type="checkbox"
+              checked={confirmDelete}
+              onChange={(e) => setConfirmDelete(e.target.checked)}
+            />
+            <span>
+              Confirm deletion of <code>{selectedChapter.sourceFile}</code>
+            </span>
+          </label>
+
+          {/* Direct GitHub Token Delete & Commit */}
+          <div
+            style={{
+              padding: '0.95rem 1rem',
+              background: 'var(--bg-subtle)',
+              border: '1px solid var(--border)',
+              borderRadius: 'var(--radius-sm)',
+              display: 'grid',
+              gap: '0.65rem',
+              fontSize: '0.82rem',
+            }}
+          >
+            <div style={{ fontWeight: 600 }}>Commit deletion directly from this page (GitHub Token)</div>
+            <label style={{ display: 'grid', gap: '0.2rem' }}>
+              <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
+                Fine-grained GitHub Token (scoped to <code>{repo}</code>: Contents + Pull Requests)
+              </span>
+              <input
+                type="password"
+                value={ghToken}
+                onChange={(e) => setGhToken(e.target.value)}
+                placeholder="github_pat_..."
+                style={{
+                  padding: '0.38rem 0.55rem',
+                  border: '1px solid var(--border-strong)',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--bg)',
+                  color: 'var(--ink)',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.78rem',
+                }}
+              />
+            </label>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem', alignItems: 'center', fontSize: '0.78rem' }}>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                <input
+                  type="radio"
+                  checked={publishMode === 'direct'}
+                  onChange={() => setPublishMode('direct')}
+                />
+                Commit deletion directly to <code>main</code>
+              </label>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                <input
+                  type="radio"
+                  checked={publishMode === 'pr'}
+                  onChange={() => setPublishMode('pr')}
+                />
+                Open Pull Request
+              </label>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                <input
+                  type="checkbox"
+                  checked={rememberToken}
+                  onChange={(e) => setRememberToken(e.target.checked)}
+                />
+                Remember token in browser
+              </label>
+            </div>
+
+            <input
+              type="text"
+              value={commitMsg}
+              onChange={(e) => setCommitMsg(e.target.value)}
+              placeholder={`Remove Chapter ${selectedChapter.number}: ${selectedChapter.title}`}
+              style={{
+                padding: '0.38rem 0.55rem',
+                border: '1px solid var(--border-strong)',
+                borderRadius: 'var(--radius-sm)',
+                background: 'var(--bg)',
+                color: 'var(--ink)',
+                fontSize: '0.8rem',
+              }}
+            />
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem', alignItems: 'center' }}>
+              <button
+                type="button"
+                className="sg-btn"
+                disabled={publishing || !confirmDelete}
+                onClick={publishDirectlyToGitHub}
+                style={{
+                  borderColor: 'var(--rose)',
+                  color: 'var(--rose)',
+                  background: 'var(--rose-soft)',
+                }}
+              >
+                {publishing
+                  ? 'Deleting on GitHub…'
+                  : publishMode === 'direct'
+                    ? 'Delete & Commit to main'
+                    : 'Delete via Pull Request'}
+              </button>
+
+              <a
+                href={`https://github.com/${repo}/blob/main/${selectedChapter.sourceFile}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sg-btn"
+              >
+                Or open file on GitHub ↗
+              </a>
+            </div>
+
+            {publishError && <div style={{ color: 'var(--rose)', fontSize: '0.8rem' }}>{publishError}</div>}
+            {publishResult && (
+              <div style={{ color: 'var(--teal)', fontSize: '0.82rem' }}>
+                {publishResult.message}{' '}
+                <a href={publishResult.url} target="_blank" rel="noopener noreferrer">
+                  View on GitHub ↗
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Main Split Editor + Live Preview (Add & Edit modes) */}
+      {action !== 'delete' && (
       <div
         style={{
           display: 'grid',
@@ -557,7 +906,39 @@ export default function SectionEditor({
       >
         {/* Left: Authoring Controls */}
         <div style={{ display: 'grid', gap: '1.1rem' }}>
-          {mode === 'guided' ? (
+          {action === 'edit' ? (
+            <div style={{ display: 'grid', gap: '0.45rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                <label style={{ fontSize: '0.82rem', fontWeight: 600 }}>
+                  Editing <code>{targetFilePath}</code>
+                </label>
+                {loadingChapter && (
+                  <span style={{ fontSize: '0.76rem', color: 'var(--ink-faint)' }}>
+                    Fetching latest file from GitHub…
+                  </span>
+                )}
+              </div>
+              {loadChapterError && (
+                <div style={{ color: 'var(--rose)', fontSize: '0.8rem' }}>{loadChapterError}</div>
+              )}
+              <textarea
+                rows={26}
+                value={editLatex}
+                onChange={(e) => setEditLatex(e.target.value)}
+                placeholder="Loading chapter LaTeX source…"
+                style={{
+                  padding: '0.75rem',
+                  border: '1px solid var(--border-strong)',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--bg-code)',
+                  color: 'var(--ink)',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.8rem',
+                  lineHeight: 1.55,
+                }}
+              />
+            </div>
+          ) : mode === 'guided' ? (
             <>
               {isNewChapter && (
                 <div style={{ display: 'grid', gap: '0.35rem' }}>
@@ -986,7 +1367,7 @@ export default function SectionEditor({
                 </h1>
               )}
 
-              {mode === 'guided' ? (
+              {action === 'add' && mode === 'guided' ? (
                 <>
                   {sectionTitle && (
                     <h2 className="sg-section-title" style={{ marginTop: 0, fontSize: '1.3rem' }}>
@@ -1048,7 +1429,7 @@ export default function SectionEditor({
               ) : (
                 <div
                   dangerouslySetInnerHTML={{
-                    __html: renderTexSnippet(rawLatex, macros, labelLookup),
+                    __html: renderTexSnippet(activeLatex, macros, labelLookup),
                   }}
                 />
               )}
@@ -1102,22 +1483,26 @@ export default function SectionEditor({
                 className="sg-btn sg-btn-primary"
                 onClick={openInGitHubWeb}
               >
-                {isNewChapter
-                  ? 'Create Chapter on GitHub ↗'
-                  : 'Copy LaTeX & Open Chapter on GitHub ↗'}
+                {action === 'edit'
+                  ? 'Copy & Open Chapter Editor on GitHub ↗'
+                  : isNewChapter
+                    ? 'Create Chapter on GitHub ↗'
+                    : 'Copy LaTeX & Open Chapter on GitHub ↗'}
               </button>
               <button type="button" className="sg-btn" onClick={copyLatex}>
                 {copied ? 'Copied LaTeX ✓' : 'Copy LaTeX'}
               </button>
             </div>
             <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-              {isNewChapter
-                ? 'Opens GitHub’s web editor pre-filled with your new chapter file. Permanent tags and PDF inclusion happen automatically on merge to main.'
-                : 'Copies your section to clipboard and opens the chapter on GitHub—paste at the bottom and commit. Permanent 4-character tags are assigned automatically by CI.'}
+              {action === 'edit'
+                ? 'Commit directly below with a GitHub token, or copy your edits and paste into GitHub’s web editor.'
+                : isNewChapter
+                  ? 'Opens GitHub’s web editor pre-filled with your new chapter file. Permanent tags and PDF inclusion happen automatically on merge to main.'
+                  : 'Copies your section to clipboard and opens the chapter on GitHub—paste at the bottom and commit. Permanent 4-character tags are assigned automatically by CI.'}
             </div>
 
             {/* Option 2: Direct Publish via GitHub PAT right from the website */}
-            <details style={{ borderTop: '1px solid var(--border)', paddingTop: '0.65rem', fontSize: '0.82rem' }}>
+            <details open={action === 'edit'} style={{ borderTop: '1px solid var(--border)', paddingTop: '0.65rem', fontSize: '0.82rem' }}>
               <summary style={{ cursor: 'pointer', fontWeight: 600 }}>
                 Publish directly from this page (GitHub Token — zero copy-paste)
               </summary>
@@ -1215,6 +1600,7 @@ export default function SectionEditor({
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

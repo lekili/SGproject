@@ -25,7 +25,7 @@ const { chapter } = Astro.props;
 const idx = sgContent.chapters.findIndex((c) => c.slug === chapter.slug);
 const prevChapter = idx > 0 ? sgContent.chapters[idx - 1] : null;
 const nextChapter = idx < sgContent.chapters.length - 1 ? sgContent.chapters[idx + 1] : null;
-const editUrl = `${sgContent.meta.repoUrl}/blob/main/${chapter.sourceFile}`;
+const editUrl = `${sgContent.meta.repoUrl}/edit/main/${chapter.sourceFile}`;
 ---
 
 <BaseLayout title={chapter.title} activeNav="chapters">
@@ -71,14 +71,27 @@ const editUrl = `${sgContent.meta.repoUrl}/blob/main/${chapter.sourceFile}`;
           <li>
             <a href={withBase('/pdf/SGproject-full.pdf')} target="_blank">Full PDF</a>
           </li>
-          <li>
-            <a href={editUrl} target="_blank" rel="noopener noreferrer">Edit LaTeX ↗</a>
-          </li>
           {!chapter.isConventions && (
-            <li>
-              <a href={withBase(`/contribute?chapter=${chapter.slug}`)}>+ Add section</a>
-            </li>
+            <>
+              <li>
+                <a href={withBase(`/contribute?chapter=${chapter.slug}`)}>+ Add section</a>
+              </li>
+              <li>
+                <a href={withBase(`/contribute?mode=edit&chapter=${chapter.slug}`)}>Edit chapter</a>
+              </li>
+              <li>
+                <a
+                  href={withBase(`/contribute?mode=delete&chapter=${chapter.slug}`)}
+                  style="color:var(--ink-faint);"
+                >
+                  Delete chapter
+                </a>
+              </li>
+            </>
           )}
+          <li>
+            <a href={editUrl} target="_blank" rel="noopener noreferrer">Edit on GitHub ↗</a>
+          </li>
         </ul>
       </div>
     </aside>
