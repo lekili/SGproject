@@ -1,21 +1,23 @@
-# FormalCommons Sync Report (`67fdfc6d5e`)
+# FormalCommons Sync Report (`009e9fe3f4`)
 
-- **Previous commit:** `33a29bdb12`
-- **Current commit:** `67fdfc6d5e` (2576 Lean files, 169 milestones, 169 sorry-free)
-- **Linked SGproject declarations:** 42/42 resolved (8 changed)
-- **New FormalCommons milestones since last sync:** 2
+- **Previous commit:** `67fdfc6d5e`
+- **Current commit:** `009e9fe3f4` (2622 Lean files, 173 milestones, 173 sorry-free)
+- **Linked SGproject declarations:** 42/42 resolved (5 changed)
+- **New FormalCommons milestones since last sync:** 7
 - **Milestones newly proved (sorry-free):** 0
 
 ## New Milestones Ready to Author
-- **Stein and Weinstein complements of Donaldson hypersurfaces** — `SymplecticGeometry/Geometry/Symplectic/Weinstein/Complement/Basic.lean:218` (`exists_isSteinFunction_and_isWeinsteinDomain_compl`)
-- **Passage between Stein and Weinstein structures** — `SymplecticGeometry/Geometry/Symplectic/Weinstein/Stein/Basic.lean:102` (`exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`)
+- **Siegel upper half space** — `SymplecticGeometry/Analysis/Complex/SiegelUpperHalfSpace/ComplexStructure.lean:687` (`mulAction_GLSymplectic_and_compatibleEquiv`)
+- **Disc theorem** — `SymplecticGeometry/Geometry/Manifold/ConnectedSum/BallExtension.lean:197` (`AnnulusSum.exists_diffeomorph_extendBall_isOrientationPreservingAt`)
+- **Chern classes of projective hypersurfaces** — `SymplecticGeometry/Geometry/Manifold/Projectivization/Hypersurface/Degree.lean:232` (`evalFundamentalClassOfFinrankZero_hyperplaneClass_pow`)
+- **Chern classes of projective hypersurfaces** — `SymplecticGeometry/Geometry/Manifold/Projectivization/Hypersurface/EulerCharacteristic.lean:93` (`eulerChar_eq_evalFundamentalClassOfFinrankZero_chernClass`)
+- **Chern classes of projective hypersurfaces** — `SymplecticGeometry/Geometry/Manifold/Projectivization/Hypersurface/Surface.lean:189` (`sigPos_sigNeg_surface`)
+- **First Chern number of symplectic vector bundles over surfaces** — `SymplecticGeometry/Geometry/Manifold/VectorBundle/ChernNumber/Extension.lean:191` (`exists_extension_iff_sum_maslovIndex_eq_zero`)
+- **First Chern number of symplectic vector bundles over surfaces** — `SymplecticGeometry/Geometry/Manifold/VectorBundle/ChernNumber/Splitting.lean:809` (`symplecticChernNumber_eq_sum_maslovIndex`)
 
 ## Linked Declarations Updated
-- `Analysis/InnerProductSpace/Symplectic/Ellipsoid/NormalForm.lean::exists_isSymplectomorphism_image_eq_stdEllipsoid`
+- `Geometry/Symplectic/Neighborhood/Lagrangian.lean::IsLagrangianMap.exists_symplectomorphism_cotangent`
 - `Geometry/Symplectic/Neighborhood/Symplectic.lean::HasSymplecticTangentImages.exists_symplectomorphism_opens`
-- `Geometry/Symplectic/Hamiltonian/PoissonAlgebra.lean::hamiltonianFlow_and_poissonAlgebra`
-- `Geometry/Contact/Darboux/Strict.lean::SmoothForm.IsContactForm.exists_strictDarbouxChart_reebVectorField_of_finrank_eq`
-- `Geometry/Symplectic/Manifold/AlmostComplex/Contractible.lean::contractibleSpace_compatible_tames_tangent`
-- `Geometry/Symplectic/Manifold/AlmostComplex/AdjunctionFormula.lean::adjunction_formula`
-- `Geometry/Symplectic/Weinstein/Stein/Basic.lean::exists_isWeinsteinStructure_of_isSteinFunction_and_areWeinsteinHomotopic`
+- `Geometry/Symplectic/Hamiltonian/Reduction/ZeroLevel/Tangent.lean::symplecticReduction_zeroLevel`
+- `Geometry/Symplectic/Blowup/Weight/Collapse.lean::isSymplectic_form_and_divisor`
 - `Geometry/Symplectic/Weinstein/Complement/Basic.lean::exists_isSteinFunction_and_isWeinsteinDomain_compl`
